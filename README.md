@@ -14,6 +14,7 @@ Base propre de SwiftHelper pour Freebuff.
 
 ```bash
 bun install --frozen-lockfile
+bun run dev -- --host 0.0.0.0
 bun run build
 ```
 
