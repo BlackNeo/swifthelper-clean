@@ -30,14 +30,19 @@ h1 { max-width: 720px; margin: 18px 0; font-size: clamp(2.8rem, 8vw, 6.5rem); li
 
 .intro { max-width: 620px; color: #9ba8bd; font-size: 1.1rem; line-height: 1.7; }
 
-.status { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 14px; border: 1px solid #27334a; border-radius: 999px; color: #dbe6f5; background: #0d1422; }
-.status.pending { color: #ffd28a; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: #62e6b4; }
-.pending .dot { background: #f4b860; }
+.status { display: inline-block; min-width: min(100%, 420px); margin-top: 24px; padding: 12px 16px; border: 1px solid #27334a; border-radius: 16px; color: #dbe6f5; background: #0d1422; }
+.status-heading { display: flex; align-items: center; gap: 10px; }
+.status p { margin: 8px 0 0 19px; color: #9ba8bd; line-height: 1.5; }
+.status.incomplete { color: #ffd28a; border-color: #5b4521; }
+.status.not_configured { color: #ffd28a; }
+.status.configured { color: #8af0c8; }
+.dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #62e6b4; }
+.status.incomplete .dot, .status.not_configured .dot { background: #f4b860; }
 
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 80px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 80px; }
 .card { min-height: 180px; padding: 24px; border: 1px solid #1b2639; border-radius: 20px; background: linear-gradient(145deg, #0e1727, #0a101c); }
 .card strong { display: block; margin-top: 16px; font-size: 1.35rem; }
 .card p { color: #8e9bb0; line-height: 1.6; }
 
+@media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .shell { padding: 40px 0; } .grid { grid-template-columns: 1fr; margin-top: 48px; } }
