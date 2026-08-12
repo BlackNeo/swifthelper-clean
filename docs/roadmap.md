@@ -332,6 +332,8 @@ Interdit.
 
 ### v0.1.6 — Sprint 06 — Démonstrateur contrôlé et garde-fous visibles
 
+**Statut :** En cours — démonstrateur frontend local contrôlé avec garde-fous visibles ; aucune exécution, automatisation ou fonctionnalité métier active.
+
 **Objectif**
 
 Présenter un démonstrateur contrôlé avec mode démo, journal et garde-fous visibles, sans exécution réelle.

@@ -1,7 +1,10 @@
+import { useState } from 'react'
+import { controlledDemo } from './data/demo-controls'
 import { demoGroups, demoMemberships, demoSessions } from './data/demo-groups'
 import { demoObservationRecords } from './data/demo-observations'
 import type { GroupMembership } from './domain/groups'
 import { permissions } from './domain/permissions'
+import { isControlledDemoSafe } from './domain/demo-controls'
 import { canAccess } from './lib/access-control'
 import { analyzeObservations } from './lib/observation-analysis'
 import { backendStatus } from './lib/supabase'
@@ -55,6 +58,8 @@ function permissionsFor(membership: GroupMembership) {
 
 function App() {
   const currentStatus = statusCopy[backendStatus]
+  const [demoRunning, setDemoRunning] = useState(true)
+  const demoIsSafe = isControlledDemoSafe(controlledDemo)
 
   return (
     <main className="shell">
@@ -222,9 +227,62 @@ function App() {
         </div>
       </section>
 
+      <section className="demo-control-panel" aria-labelledby="demo-controls-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Sprint 06</span>
+            <h2 id="demo-controls-title">Démonstrateur contrôlé</h2>
+          </div>
+          <span className={`demo-runtime ${demoRunning ? 'ready' : 'stopped'}`}>
+            {demoRunning ? 'demo / ready' : 'demo / stopped'}
+          </span>
+        </div>
+        <div className="demo-control-summary">
+          <div>
+            <strong>{demoRunning ? 'Démonstrateur actif localement' : 'Démonstrateur arrêté manuellement'}</strong>
+            <p>
+              Mode <code>demo</code> · données <code>synthetic</code> · persistance <code>local-only</code>
+            </p>
+          </div>
+          <button
+            className="stop-demo-button"
+            type="button"
+            onClick={() => setDemoRunning(false)}
+            disabled={!demoRunning}
+          >
+            {demoRunning ? 'Arrêter le démonstrateur' : 'Démonstrateur arrêté'}
+          </button>
+        </div>
+        <div className="guardrail-list" aria-label="Garde-fous actifs">
+          {controlledDemo.guardrails.map((guardrail) => (
+            <div className="guardrail-row" key={guardrail.id}>
+              <span className="guardrail-check">✓</span>
+              <div>
+                <strong>{guardrail.label}</strong>
+                <p>{guardrail.detail}</p>
+              </div>
+              <span className="badge">{guardrail.status}</span>
+            </div>
+          ))}
+        </div>
+        <div className="inactive-feature-list" aria-label="Fonctionnalités inactives">
+          <span className="label">Fonctionnalités inactives</span>
+          {controlledDemo.inactiveFeatures.map((feature) => (
+            <div className="inactive-feature" key={feature.id}>
+              <strong>{feature.label}</strong>
+              <span>{feature.status}</span>
+              <p>{feature.detail}</p>
+            </div>
+          ))}
+        </div>
+        <p className="demo-safety-note">
+          Garde-fous locaux vérifiés : {demoIsSafe ? 'conformes' : 'à vérifier'}. Ce démonstrateur ne constitue pas une sécurité de production.
+        </p>
+      </section>
+
       <p className="scope-note">
-        Aucune fonctionnalité métier n’est active dans cette version. Le contrôle d’accès local
-        et l’observation restent préparatoires et ne constituent pas une sécurité backend de production.
+        Aucune fonctionnalité métier n’est active dans cette version. Le contrôle d’accès local,
+        l’observation et le démonstrateur restent préparatoires et ne constituent pas une sécurité backend de production.
       </p>
     </main>
   )
