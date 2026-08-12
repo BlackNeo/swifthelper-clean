@@ -388,6 +388,8 @@ Interdit.
 
 ### v0.2.0 — Sprint 07 — Modèle de données et audit métier
 
+**Statut :** En cours — modèle local de données, portefeuille virtuel et audit démonstratif ; aucun provider, trading, paper trading actif ou donnée de production.
+
 **Objectif**
 
 Structurer le modèle de données contrôlé pour les utilisateurs, portefeuilles, sessions, journaux et audits.

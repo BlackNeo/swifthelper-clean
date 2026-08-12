@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { controlledDemo } from './data/demo-controls'
 import { demoGroups, demoMemberships, demoSessions } from './data/demo-groups'
 import { demoObservationRecords } from './data/demo-observations'
+import { demoAllocations, demoAuditLog, demoBalances, demoPortfolios, demoSnapshots } from './data/demo-portfolio'
 import type { GroupMembership } from './domain/groups'
 import { permissions } from './domain/permissions'
 import { isControlledDemoSafe } from './domain/demo-controls'
+import { validateAuditEvent } from './domain/audit'
+import { validateAllocation, validatePortfolio, validatePortfolioSnapshot } from './domain/portfolio'
 import { canAccess } from './lib/access-control'
 import { analyzeObservations } from './lib/observation-analysis'
 import { backendStatus } from './lib/supabase'
@@ -25,6 +28,16 @@ const statusCopy = {
 } as const
 
 const observationAnalysis = analyzeObservations(demoObservationRecords)
+const demoPortfolio = demoPortfolios[0]
+const demoSnapshot = demoSnapshots[0]
+const portfolioValidation = validatePortfolio(demoPortfolio)
+const snapshotValidation = validatePortfolioSnapshot(demoSnapshot)
+const allocationValidation = demoAllocations.map((allocation) => validateAllocation(allocation))
+const visibleAuditLog = canAccess('moderator', 'settings.view', {
+  group: demoGroups[0],
+})
+  ? demoAuditLog
+  : []
 
 const permissionLabels: Record<string, string> = {
   'group.view': 'Voir le groupe',
@@ -280,9 +293,105 @@ function App() {
         </p>
       </section>
 
+      <section className="portfolio-panel" aria-labelledby="portfolio-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Sprint 07 · Données fictives</span>
+            <h2 id="portfolio-title">Portefeuille virtuel de démonstration</h2>
+          </div>
+          <span className="badge">{demoPortfolio.status}</span>
+        </div>
+        <p className="portfolio-warning">Aucune valeur affichée ne représente un solde réel.</p>
+        <p className="portfolio-warning">Aucune donnée de production et aucun ordre ne sont utilisés.</p>
+        <div className="portfolio-summary-grid">
+          <article className="portfolio-stat">
+            <span className="label">Mode</span>
+            <strong>{demoPortfolio.mode}</strong>
+            <p>Source : {demoPortfolio.source}</p>
+          </article>
+          <article className="portfolio-stat">
+            <span className="label">Valeur virtuelle</span>
+            <strong>{demoSnapshot.totalValue.toFixed(2)} {demoSnapshot.currency}</strong>
+            <p>Snapshot : {demoSnapshot.capturedAt}</p>
+          </article>
+          <article className="portfolio-stat">
+            <span className="label">Qualité</span>
+            <strong>{demoSnapshot.quality}</strong>
+            <p>Validation : {snapshotValidation.quality}</p>
+          </article>
+          <article className="portfolio-stat">
+            <span className="label">Provenance</span>
+            <strong>{demoSnapshot.provenance.reference}</strong>
+            <p>Fixture locale · session {demoSnapshot.provenance.sessionId}</p>
+          </article>
+        </div>
+        <div className="portfolio-columns">
+          <div>
+            <div className="subsection-heading">
+              <h3>Balances synthétiques</h3>
+              <span>{portfolioValidation.quality}</span>
+            </div>
+            <div className="balance-list">
+              {demoBalances.map((balance) => (
+                <div className="balance-row" key={balance.asset}>
+                  <div>
+                    <strong>{balance.asset}</strong>
+                    <p>{balance.quantity} unités · {balance.source}</p>
+                  </div>
+                  <span className="quality-pill">{balance.quality}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="subsection-heading">
+              <h3>Allocations descriptives</h3>
+              <span>{allocationValidation.every(({ quality }) => quality === 'valid') ? 'valid' : 'à vérifier'}</span>
+            </div>
+            <div className="allocation-list">
+              {demoAllocations.map((allocation) => (
+                <div className="allocation-row" key={allocation.asset}>
+                  <strong>{allocation.asset}</strong>
+                  <span>{allocation.percentage}%</span>
+                  <p>{allocation.quantity} unités · aucune recommandation</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="audit-panel" aria-labelledby="audit-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Traçabilité locale</span>
+            <h2 id="audit-title">Journal d’audit de démonstration</h2>
+          </div>
+          <span className="observe-state">append-only local</span>
+        </div>
+        <p className="audit-warning">Audit local de démonstration — non destiné à la production.</p>
+        <div className="audit-list">
+          {visibleAuditLog.map((event) => {
+            const quality = validateAuditEvent(event).quality
+            return (
+              <article className="audit-row" key={event.id}>
+                <div>
+                  <div className="member-heading">
+                    <strong>{event.action}</strong>
+                    <span className="role">{event.result}</span>
+                  </div>
+                  <p>{event.entityType} · {event.entityId} · acteur {event.actorId}</p>
+                </div>
+                <span className={`quality-pill ${quality}`}>{quality}</span>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
       <p className="scope-note">
         Aucune fonctionnalité métier n’est active dans cette version. Le contrôle d’accès local,
-        l’observation et le démonstrateur restent préparatoires et ne constituent pas une sécurité backend de production.
+        l’observation, le portefeuille et le démonstrateur restent préparatoires et ne constituent pas une sécurité backend de production.
       </p>
     </main>
   )
