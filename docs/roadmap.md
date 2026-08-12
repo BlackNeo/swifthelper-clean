@@ -277,6 +277,8 @@ Interdit.
 
 ### v0.1.5 — Sprint 05 — Machine Learner manuel et observation
 
+**Statut :** En cours — outil d’observation `observe_only` uniquement ; aucune prédiction, aucun entraînement, aucune décision financière, aucun provider, scheduler, worker ou trading.
+
 **Objectif**
 
 Préparer un outil Machine Learner manuel et un mode observation contrôlé, sans décision automatique.

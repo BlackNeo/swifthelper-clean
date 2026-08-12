@@ -1,7 +1,9 @@
 import { demoGroups, demoMemberships, demoSessions } from './data/demo-groups'
+import { demoObservationRecords } from './data/demo-observations'
 import type { GroupMembership } from './domain/groups'
 import { permissions } from './domain/permissions'
 import { canAccess } from './lib/access-control'
+import { analyzeObservations } from './lib/observation-analysis'
 import { backendStatus } from './lib/supabase'
 
 const statusCopy = {
@@ -18,6 +20,8 @@ const statusCopy = {
     description: 'Le client optionnel est disponible ; aucune donnée métier n’est chargée.',
   },
 } as const
+
+const observationAnalysis = analyzeObservations(demoObservationRecords)
 
 const permissionLabels: Record<string, string> = {
   'group.view': 'Voir le groupe',
@@ -170,9 +174,57 @@ function App() {
         </div>
       </section>
 
+      <section className="observe-panel" aria-labelledby="observe-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Outil local</span>
+            <h2 id="observe-title">Observation contrôlée</h2>
+          </div>
+          <span className="observe-state">observe_only</span>
+        </div>
+        <div className="observe-intro">
+          <strong>Machine Learner : observation uniquement</strong>
+          <p>Aucune prédiction ni décision financière n’est produite.</p>
+        </div>
+        <div className="observe-grid" aria-label="Statistiques descriptives des observations">
+          <article className="observe-metric">
+            <span className="label">Observations fictives</span>
+            <strong>{observationAnalysis.summary.total}</strong>
+          </article>
+          <article className="observe-metric valid">
+            <span className="label">Qualité valide</span>
+            <strong>{observationAnalysis.summary.valid}</strong>
+          </article>
+          <article className="observe-metric incomplete">
+            <span className="label">Incomplètes</span>
+            <strong>{observationAnalysis.summary.incomplete}</strong>
+          </article>
+          <article className="observe-metric invalid">
+            <span className="label">Invalides</span>
+            <strong>{observationAnalysis.summary.invalid}</strong>
+          </article>
+        </div>
+        <div className="observe-details">
+          <div>
+            <span className="label">Dernière observation valide</span>
+            <strong>{observationAnalysis.latestObservation?.id ?? 'Aucune'}</strong>
+            <p>
+              {observationAnalysis.latestObservation
+                ? `${observationAnalysis.latestObservation.source} · featureSet ${observationAnalysis.latestObservation.featureSet.version}`
+                : 'Aucune observation valide disponible.'}
+            </p>
+          </div>
+          <div>
+            <span className="label">Transformation</span>
+            <strong>{observationAnalysis.latestObservation?.provenance.transformation ?? 'Aucune'}</strong>
+            <p>Provenance locale conservée, sans appel réseau ni persistance métier.</p>
+          </div>
+        </div>
+      </section>
+
       <p className="scope-note">
         Aucune fonctionnalité métier n’est active dans cette version. Le contrôle d’accès local
-        est préparatoire et ne constitue pas une sécurité backend de production.
+        et l’observation restent préparatoires et ne constituent pas une sécurité backend de production.
       </p>
     </main>
   )
