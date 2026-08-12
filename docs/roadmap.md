@@ -222,6 +222,8 @@ Interdit.
 
 ### v0.1.4 — Sprint 04 — Tests, paramètres et héritage SwiftYoGi
 
+**Statut :** Résultat documentaire accepté par le Product Conceptor ; prêt pour confirmation de fermeture v0.1.4. Aucune source historique primaire SwiftYoGi n’a été retrouvée dans le dépôt et aucune implémentation SwiftYoGi n’est autorisée.
+
 **Objectif**
 
 Formaliser les tests, les paramètres et les éléments historiques de SwiftYoGi sans copier ni reconstruire une ancienne architecture.
