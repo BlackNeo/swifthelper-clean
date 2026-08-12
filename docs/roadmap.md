@@ -38,6 +38,10 @@ Les règles suivantes restent permanentes :
 - aucune publication, aucun push et aucun déploiement sans autorisation séparée ;
 - aucun trading réel avant la décision Go/No-Go humaine postérieure à `v1.0.0` ;
 - aucun worker, scheduler ou Machine Learner décisionnel avant les garde-fous et validations prévus ;
+- aucune étude provider ne commence avant le Sprint 08 ;
+- un seul provider peut être actif à la fois ; les autres restent désactivés ;
+- aucune clé provider n’est stockée dans Git ni exposée au frontend ;
+- le God mode est séparé des rôles de groupe et ne contourne jamais les garde-fous ;
 - toute ambiguïté est une question à poser au Product Conceptor.
 
 ## 3. Versions et sprints
@@ -152,6 +156,8 @@ Interdit.
 
 ### v0.1.3 — Sprint 03 — Groupes, rôles, permissions et sessions
 
+**Statut :** Implémentation locale du démonstrateur en cours ; God mode, providers et trading restent exclus.
+
 **Objectif**
 
 Définir et implémenter le modèle contrôlé des groupes, rôles, permissions et sessions après validation fonctionnelle explicite.
@@ -159,33 +165,42 @@ Définir et implémenter le modèle contrôlé des groupes, rôles, permissions 
 **Périmètre inclus**
 
 - modèle de groupes ;
-- rôles et hiérarchie validés ;
+- rôles de groupe `owner`, `admin`, `moderator`, `member`, `viewer` ;
+- hiérarchie de groupe `owner > admin > moderator > member > viewer` ;
 - permissions de lecture, écriture et administration ;
 - sessions et états associés ;
 - règles de visibilité, retrait et suppression ;
 - tests d’autorisation et de séparation des accès ;
-- audit des actions sensibles.
+- audit des actions sensibles ;
+- fixtures fictives locales ;
+- contrôle d’accès pur et centralisé ;
+- affichage technique des groupes, membres, permissions et sessions.
 
 **Périmètre exclu**
 
 - trading réel ou paper trading ;
-- connexion exchange ;
+- connexion exchange ou provider ;
+- God mode système ;
 - Machine Learner décisionnel ;
 - scheduler, worker et automatisation métier non spécifiés.
 
 **Dépendances**
 
 - tests reproductibles de `v0.1.2` ;
-- validation du modèle fonctionnel par le Product Conceptor ;
-- aucune permission ne doit être déduite des noms de rôles.
+- modèle fonctionnel, rôles, permissions et sessions validés par le Product Conceptor ;
+- aucune permission ne doit être déduite au-delà de la matrice validée.
 
 **Critères d’acceptation**
 
 - modèle et règles approuvés ;
-- accès autorisés et refusés couverts par des tests ;
+- hiérarchie des rôles de groupe documentée, sans God mode dans cette hiérarchie ;
+- matrice de permissions implémentée dans une fonction pure ;
+- accès autorisés et refusés couverts par des vérifications ciblées ;
+- fixtures fictives et affichage local vérifiés ;
 - sessions et journaux cohérents ;
 - aucune élévation de privilège non prévue ;
-- restauration et migration documentées.
+- restauration et migration documentées ;
+- aucun God mode, provider ou trading implémenté.
 
 **Risques**
 
@@ -199,7 +214,7 @@ Restaurer `v0.1.2` et supprimer uniquement les données de test selon la procéd
 
 **Passage au sprint suivant**
 
-Le modèle d’accès doit être validé par l’utilisateur et son audit doit être reproductible.
+Le build, le lint, le preview et les vérifications de périmètre doivent être réussis avant préparation de la fermeture v0.1.3.
 
 **État du trading réel**
 
@@ -383,7 +398,7 @@ Structurer le modèle de données contrôlé pour les utilisateurs, portefeuille
 **Périmètre exclu**
 
 - exécution d’ordre ;
-- connexion exchange d’écriture ;
+- aucune connexion exchange ou provider ;
 - stratégie active et trading réel ;
 - automatisation avant les garde-fous dédiés.
 
@@ -419,54 +434,66 @@ Le modèle de données, l’audit et la restauration doivent être approuvés av
 
 Interdit.
 
-### v0.3.0 — Sprint 08 — Exchange en lecture seule
+### v0.3.0 — Sprint 08 — Providers en lecture seule
 
 **Objectif**
 
-Introduire une connexion exchange en lecture seule et des données de marché sans aucune exécution d’ordre.
+Étudier et intégrer de manière contrôlée les providers candidats OKX et Binance en lecture seule, sans aucune exécution d’ordre.
 
 **Périmètre inclus**
 
-- intégration lecture seule ;
-- données de marché ;
-- détection et journalisation des erreurs ;
-- séparation technique stricte entre lecture et écriture ;
-- contrôles de secrets et de permissions.
+- abstraction provider ;
+- providers candidats OKX et Binance ;
+- lecture seule et données de marché ;
+- contrôle de fraîcheur ;
+- gestion des erreurs ;
+- vérification des permissions ;
+- séparation stricte entre lecture et écriture ;
+- règle d’un seul provider actif à la fois ;
+- contrôle de révocation et de renouvellement des secrets.
 
 **Périmètre exclu**
 
+- activation simultanée de plusieurs providers ;
 - clés d’exécution ;
 - création, modification ou annulation d’ordre ;
 - portefeuille de production ;
-- trading réel et automatisation d’exécution.
+- trading réel et automatisation d’exécution ;
+- Bitpanda, Coinbase et tout autre provider non validé explicitement.
 
 **Dépendances**
 
 - modèle de données et audit de `v0.2.0` ;
-- fournisseur et credentials validés séparément ;
-- protection des secrets disponible.
+- provider sélectionné et credentials validés séparément ;
+- protection des secrets disponible ;
+- aucune étude provider avant ce sprint.
 
 **Critères d’acceptation**
 
+- abstraction provider testée ;
+- OKX et Binance traités comme candidats documentés ;
+- un seul provider actif, les autres désactivés ;
 - lecture seule démontrée ;
 - absence d’endpoint d’écriture accessible ;
-- données et erreurs journalisées ;
-- tests de révocation et d’absence de secret dans Git ;
-- restauration et désactivation vérifiées.
+- contrôle de fraîcheur et erreurs journalisés ;
+- aucune clé provider dans Git ou au frontend ;
+- tests de révocation, de permissions et de désactivation ;
+- restauration vérifiée.
 
 **Risques**
 
-- permission exchange trop large ;
+- permission provider trop large ;
 - fuite de clé ;
+- activation accidentelle de plusieurs providers ;
 - confusion entre données de marché et autorisation d’ordre.
 
 **Restauration**
 
-Retirer la configuration de lecture et restaurer `v0.2.0` sans supprimer les procédures de révocation documentées.
+Désactiver le provider actif, révoquer ou renouveler ses credentials selon la procédure sécurisée, puis restaurer `v0.2.0` sans supprimer les procédures d’audit.
 
 **Passage au sprint suivant**
 
-La séparation lecture/écriture doit être auditée et acceptée sans exception.
+La séparation lecture/écriture, la règle d’un seul provider et la gestion des secrets doivent être auditées et acceptées sans exception.
 
 **État du trading réel**
 
@@ -526,11 +553,11 @@ Les stratégies doivent être testées sans possibilité d’exécution et appro
 
 Interdit.
 
-### v0.5.0 — Sprint 10 — Risque, veto et arrêts d’urgence
+### v0.5.0 — Sprint 10 — Risque, veto, arrêts d’urgence et God mode
 
 **Objectif**
 
-Construire le moteur de risque, le veto, les limites, le kill switch et les arrêts d’urgence avant toute simulation de pipeline complet.
+Construire le moteur de risque, le veto, les limites, le kill switch et les arrêts d’urgence, puis spécifier le God mode système séparé des groupes.
 
 **Périmètre inclus**
 
@@ -539,6 +566,8 @@ Construire le moteur de risque, le veto, les limites, le kill switch et les arr�
 - kill switch ;
 - arrêts d’urgence ;
 - états bloqué/autorisé ;
+- spécification du God mode système ;
+- limites absolues du God mode ;
 - tests de priorité, d’échec sûr et de reprise contrôlée.
 
 **Périmètre exclu**
@@ -546,6 +575,7 @@ Construire le moteur de risque, le veto, les limites, le kill switch et les arr�
 - activation du trading réel ;
 - contournement du kill switch ;
 - exécution exchange ;
+- activation du trading par le God mode ;
 - décision ML autonome.
 
 **Dépendances**
@@ -559,6 +589,7 @@ Construire le moteur de risque, le veto, les limites, le kill switch et les arr�
 - blocage par défaut en cas d’incertitude ;
 - kill switch testable, visible et prioritaire ;
 - limites et veto journalisés ;
+- God mode séparé des groupes, sans contournement des garde-fous ;
 - arrêts d’urgence vérifiés ;
 - reprise soumise à autorisation explicite ;
 - tests négatifs complets.
@@ -749,16 +780,18 @@ La validation humaine, le rollback et les limites doivent être démontrés avan
 
 Interdit.
 
-### v0.9.0 — Sprint 14 — Sécurité et Release Candidate
+### v0.9.0 — Sprint 14 — Sécurité, God mode et Release Candidate
 
 **Objectif**
 
-Finaliser la sécurité, les secrets, l’authentification forte, le monitoring, les sauvegardes, la restauration, le rollback et la Release Candidate.
+Finaliser la sécurité, le God mode, les secrets, l’authentification forte, le monitoring, les sauvegardes, la restauration, le rollback et la Release Candidate.
 
 **Périmètre inclus**
 
 - gestion sécurisée des secrets ;
 - authentification forte ;
+- God mode sécurisé, audité et séparé des rôles de groupe ;
+- vérification des limites absolues du God mode ;
 - monitoring ;
 - sauvegarde ;
 - restauration ;
@@ -818,7 +851,9 @@ Fournir un socle complet techniquement prêt pour un éventuel trading réel sup
 
 - intégration des composants validés des sprints précédents ;
 - contrôles d’accès, sessions, journaux et audit ;
+- God mode séparé, sécurisé et audité ;
 - données de marché et séparation lecture/écriture ;
+- provider validé en lecture seule avec un seul provider actif ;
 - stratégies et moteur de risque ;
 - kill switch et arrêts d’urgence ;
 - scheduler et worker contrôlés ;
@@ -839,6 +874,8 @@ Fournir un socle complet techniquement prêt pour un éventuel trading réel sup
 
 - acceptation de `v0.9.0` ;
 - validation de tous les critères des sprints précédents ;
+- provider lecture seule validé et limité à un seul provider actif ;
+- God mode sécurisé et audité ;
 - procédures de restauration et rollback testées ;
 - décision humaine du Product Conceptor.
 
@@ -849,6 +886,8 @@ Fournir un socle complet techniquement prêt pour un éventuel trading réel sup
 - aucun secret n’est committé ;
 - le paper trading et les replays sont reproductibles ;
 - les limites, veto, kill switch et arrêts d’urgence sont testés ;
+- les limites absolues du God mode sont vérifiées ;
+- le provider actif est validé en lecture seule et aucun second provider n’est actif ;
 - sauvegarde, restauration et rollback sont démontrés ;
 - le monitoring est opérationnel ;
 - le dossier Go/No-Go est complet ;
@@ -880,11 +919,13 @@ La présence d’un sprint dans cette roadmap ne constitue pas une autorisation 
 - lancer un sprint futur automatiquement ;
 - implémenter une fonctionnalité uniquement parce qu’elle apparaît ici ;
 - considérer une documentation comme une fonctionnalité codée ;
-- connecter un exchange avant le sprint prévu ;
+- connecter un exchange ou provider avant le Sprint 08 ;
+- activer plusieurs providers simultanément ;
 - activer un worker avant le moteur de risque ;
 - activer le Machine Learner en mode décisionnel sans validation ;
 - activer le trading réel avant `v1.0.0` et le Go/No-Go humain ;
-- contourner le kill switch ;
+- contourner le kill switch ou les limites du God mode ;
+- activer le trading réel via le God mode ;
 - commiter des secrets ;
 - modifier la stack sans accord.
 

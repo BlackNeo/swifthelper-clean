@@ -1,3 +1,7 @@
+import { demoGroups, demoMemberships, demoSessions } from './data/demo-groups'
+import type { GroupMembership } from './domain/groups'
+import { permissions } from './domain/permissions'
+import { canAccess } from './lib/access-control'
 import { backendStatus } from './lib/supabase'
 
 const statusCopy = {
@@ -15,6 +19,36 @@ const statusCopy = {
   },
 } as const
 
+const permissionLabels: Record<string, string> = {
+  'group.view': 'Voir le groupe',
+  'group.update': 'Modifier le groupe',
+  'group.archive': 'Archiver le groupe',
+  'group.restore': 'Restaurer le groupe',
+  'member.view': 'Voir les membres',
+  'member.invite': 'Inviter un membre',
+  'member.remove': 'Retirer un membre',
+  'role.view': 'Voir les rôles',
+  'role.assign': 'Attribuer un rôle',
+  'session.view': 'Voir les sessions',
+  'session.create': 'Créer une session',
+  'session.close': 'Fermer une session',
+  'session.block': 'Bloquer une session',
+  'settings.view': 'Lire les paramètres',
+  'settings.update': 'Modifier les paramètres',
+}
+
+function permissionsFor(membership: GroupMembership) {
+  const group = demoGroups.find((candidate) => candidate.groupId === membership.groupId)
+  if (!group) return []
+
+  return permissions.filter((permission) =>
+    canAccess(membership.role, permission, {
+      group,
+      actorUserId: membership.userId,
+    }),
+  )
+}
+
 function App() {
   const currentStatus = statusCopy[backendStatus]
 
@@ -24,8 +58,8 @@ function App() {
         <p className="eyebrow">SWIFTHELPER / CLEAN FOUNDATION</p>
         <h1>Une base simple, stable et lisible.</h1>
         <p className="intro">
-          Le projet repart sur une architecture minimale. Le Front est prêt pour
-          Freebuff et Supabase sera connecté séparément, sans secret dans Git.
+          Le projet présente maintenant un modèle local de groupes et de sessions fictives.
+          Supabase reste optionnel et aucune action financière n’est disponible.
         </p>
         <div className={`status ${backendStatus}`} role="status" aria-live="polite">
           <div className="status-heading">
@@ -40,24 +74,106 @@ function App() {
         <article className="card">
           <span className="label">Frontend</span>
           <strong>React + Vite</strong>
-          <p>TypeScript strict, build statique et déploiement Freebuff.</p>
+          <p>TypeScript strict, build statique et démonstrateur local.</p>
         </article>
         <article className="card">
-          <span className="label">Backend</span>
-          <strong>Supabase</strong>
-          <p>Connexion optionnelle, activée uniquement par variables d’environnement.</p>
+          <span className="label">Groupes</span>
+          <strong>{demoGroups.length} fixtures fictives</strong>
+          <p>Rôles propres au groupe, owner unique et archivage réversible.</p>
         </article>
         <article className="card">
-          <span className="label">Sécurité</span>
-          <strong>Aucun secret commité</strong>
-          <p>Les clés restent dans la configuration d’environnement de Freebuff.</p>
+          <span className="label">Sessions</span>
+          <strong>{demoSessions.length} états locaux</strong>
+          <p>Modes demo, test et observe ; les états closed et blocked sont finaux.</p>
         </article>
         <article className="card notice">
           <span className="label">Périmètre</span>
-          <strong>Fondation uniquement</strong>
-          <p>Aucune fonctionnalité métier n’est active dans cette version.</p>
+          <strong>Aucune exécution</strong>
+          <p>Aucune fonctionnalité métier, provider, God mode ou trading n’est actif.</p>
         </article>
       </section>
+
+      <section className="demo-section" aria-labelledby="groups-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Démonstrateur local</span>
+            <h2 id="groups-title">Groupes et permissions</h2>
+          </div>
+          <p>Fixtures fictives uniquement · aucune donnée persistée</p>
+        </div>
+        <div className="group-grid">
+          {demoGroups.map((group) => {
+            const memberships = demoMemberships.filter(
+              (membership) => membership.groupId === group.groupId,
+            )
+
+            return (
+              <article className={`group-card ${group.status}`} key={group.groupId}>
+                <div className="group-card-heading">
+                  <div>
+                    <h3>{group.name}</h3>
+                    <p>{group.description}</p>
+                  </div>
+                  <span className="badge">{group.status}</span>
+                </div>
+                <div className="member-list">
+                  {memberships.map((membership) => {
+                    const grantedPermissions = permissionsFor(membership)
+                    return (
+                      <div className="member-row" key={membership.membershipId}>
+                        <div className="member-heading">
+                          <strong>{membership.userId}</strong>
+                          <span className="role">{membership.role}</span>
+                        </div>
+                        <p>
+                          {grantedPermissions.length > 0
+                            ? grantedPermissions.map((permission) => permissionLabels[permission]).join(' · ')
+                            : 'Permissions dépendant d’un contexte cible'}
+                        </p>
+                      </div>
+                    )
+                  })}
+                </div>
+                {group.status === 'archived' && (
+                  <p className="read-only-note">Groupe archivé : lecture seule, aucune nouvelle session.</p>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="demo-section" aria-labelledby="sessions-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Journal local</span>
+            <h2 id="sessions-title">Sessions de démonstration</h2>
+          </div>
+          <p>active → closed ou blocked · aucune session réelle</p>
+        </div>
+        <div className="session-list">
+          {demoSessions.map((session) => (
+            <article className={`session-row ${session.status}`} key={session.sessionId}>
+              <div>
+                <div className="member-heading">
+                  <strong>{session.sessionId}</strong>
+                  <span className="role">{session.mode}</span>
+                </div>
+                <p>Créée par {session.createdBy} · groupe {session.groupId}</p>
+              </div>
+              <div className="session-meta">
+                <span className="badge">{session.status}</span>
+                {session.blockReason && <small>{session.blockReason}</small>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <p className="scope-note">
+        Aucune fonctionnalité métier n’est active dans cette version. Le contrôle d’accès local
+        est préparatoire et ne constitue pas une sécurité backend de production.
+      </p>
     </main>
   )
 }
