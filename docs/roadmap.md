@@ -444,6 +444,8 @@ Interdit.
 
 ### v0.3.0 — Sprint 08 — Providers en lecture seule
 
+**Statut :** En cours — fondation locale `demo-readonly` pour OKX et Binance, sans réseau, secret, provider réel ni écriture distante.
+
 **Objectif**
 
 Étudier et intégrer de manière contrôlée les providers candidats OKX et Binance en lecture seule, sans aucune exécution d’ordre.

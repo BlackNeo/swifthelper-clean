@@ -8,6 +8,16 @@ import { permissions } from './domain/permissions'
 import { isControlledDemoSafe } from './domain/demo-controls'
 import { validateAuditEvent } from './domain/audit'
 import { validateAllocation, validatePortfolio, validatePortfolioSnapshot } from './domain/portfolio'
+import { binanceReadonlyProvider } from './providers/binance-readonly'
+import {
+  canControlReadonlyProvider,
+  canViewReadonlyProvider,
+  createProviderRegistry,
+  disableProvider,
+  selectProvider,
+} from './providers/registry'
+import { okxReadonlyProvider } from './providers/okx-readonly'
+import type { ProviderId } from './providers/types'
 import { canAccess } from './lib/access-control'
 import { analyzeObservations } from './lib/observation-analysis'
 import { backendStatus } from './lib/supabase'
@@ -38,6 +48,16 @@ const visibleAuditLog = canAccess('moderator', 'settings.view', {
 })
   ? demoAuditLog
   : []
+
+const initialProviderRegistry = createProviderRegistry({
+  okx: okxReadonlyProvider,
+  binance: binanceReadonlyProvider,
+})
+
+const providerLabels: Record<ProviderId, string> = {
+  okx: 'OKX',
+  binance: 'Binance',
+}
 
 const permissionLabels: Record<string, string> = {
   'group.view': 'Voir le groupe',
@@ -72,7 +92,29 @@ function permissionsFor(membership: GroupMembership) {
 function App() {
   const currentStatus = statusCopy[backendStatus]
   const [demoRunning, setDemoRunning] = useState(true)
+  const [providerRegistry, setProviderRegistry] = useState(initialProviderRegistry)
   const demoIsSafe = isControlledDemoSafe(controlledDemo)
+  const providerCanView = canViewReadonlyProvider('viewer')
+  const providerCanControl = canControlReadonlyProvider('moderator')
+  const selectedProviderLabel = providerRegistry.activeProvider
+    ? providerLabels[providerRegistry.activeProvider]
+    : 'Aucun provider sélectionné'
+
+  function changeProvider(providerId: ProviderId | null) {
+    const now = new Date().toISOString()
+    setProviderRegistry((current) => {
+      const context = {
+        actorId: 'user-moderator-demo',
+        occurredAt: now,
+        groupId: 'group-alpha',
+        sessionId: 'session-demo-active',
+        eventId: `provider-control-${providerId ?? 'disabled'}-${now}`,
+      }
+      return providerId === null
+        ? disableProvider(current, context)
+        : selectProvider(current, providerId, context)
+    })
+  }
 
   return (
     <main className="shell">
@@ -389,9 +431,87 @@ function App() {
         </div>
       </section>
 
+      <section className="provider-panel" aria-labelledby="provider-title">
+        <div className="section-heading">
+          <div>
+            <span className="label">Sprint 08 · Candidats documentés</span>
+            <h2 id="provider-title">Providers en lecture seule</h2>
+          </div>
+          <span className="observe-state">demo-readonly</span>
+        </div>
+        <p className="provider-warning">
+          Aucun compte réel connecté. Les providers candidats restent désactivés et ne remplacent jamais le portefeuille démo.
+        </p>
+        <div className="provider-summary">
+          <div>
+            <span className="label">Sélection contrôlée</span>
+            <strong>{selectedProviderLabel}</strong>
+            <p>Un seul candidat peut être sélectionné à la fois pour une observation locale.</p>
+          </div>
+          <div>
+            <span className="label">Visibilité</span>
+            <strong>{providerCanView ? 'viewer : lecture autorisée' : 'lecture refusée'}</strong>
+            <p>Le moderator contrôle la sélection ; aucun rôle ne peut écrire à distance.</p>
+          </div>
+        </div>
+        <div className="provider-list">
+          {(Object.entries(providerRegistry.providers) as [ProviderId, (typeof providerRegistry.providers)[ProviderId]][]).map(
+            ([providerId]) => {
+              const isSelected = providerRegistry.activeProvider === providerId
+              return (
+                <article className="provider-row" key={providerId}>
+                  <div>
+                    <div className="member-heading">
+                      <strong>{providerLabels[providerId]}</strong>
+                      <span className="role">provider candidat</span>
+                    </div>
+                    <p>Statut : disabled · source : demo · aucune URL distante ni appel réseau.</p>
+                  </div>
+                  <div className="provider-actions">
+                    <button
+                      className="provider-button"
+                      type="button"
+                      disabled={!providerCanControl || isSelected}
+                      onClick={() => changeProvider(providerId)}
+                    >
+                      {isSelected ? 'Sélectionné' : 'Sélectionner démo'}
+                    </button>
+                    {isSelected && (
+                      <button className="provider-button secondary" type="button" onClick={() => changeProvider(null)}>
+                        Désactiver
+                      </button>
+                    )}
+                  </div>
+                </article>
+              )
+            },
+          )}
+        </div>
+        <p className="provider-safety-note">
+          Lecture seule uniquement : aucune méthode d’ordre, de dépôt, de retrait, de transfert ou de trading n’existe dans ce contrat.
+        </p>
+        <div className="provider-audit-list" aria-label="Audit local des providers">
+          <div className="subsection-heading">
+            <h3>Audit provider append-only</h3>
+            <span>{providerRegistry.audit.length} événement(s)</span>
+          </div>
+          {providerRegistry.audit.length === 0 ? (
+            <p className="provider-empty">Aucune sélection provider enregistrée dans cette session locale.</p>
+          ) : (
+            providerRegistry.audit.map((event) => (
+              <div className="provider-audit-row" key={event.id}>
+                <strong>{event.action}</strong>
+                <span>{event.providerId}</span>
+                <small>{event.result} · {event.mode}</small>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
       <p className="scope-note">
         Aucune fonctionnalité métier n’est active dans cette version. Le contrôle d’accès local,
-        l’observation, le portefeuille et le démonstrateur restent préparatoires et ne constituent pas une sécurité backend de production.
+        l’observation, le portefeuille, le démonstrateur et les providers candidats restent préparatoires et ne constituent pas une sécurité backend de production.
       </p>
     </main>
   )
