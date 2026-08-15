@@ -509,435 +509,88 @@ La séparation lecture/écriture, la règle d’un seul provider et la gestion d
 
 Interdit.
 
-### v0.4.0 — Sprint 09 — Stratégies et paramètres
+### v0.4.0 — Sprint 09 — Swift Sentinel observe-only et fondation de sélection en analyse
+
+**Statut :** Terminé techniquement — commit local créé, tag local `v0.4.0` créé ; push vers `origin/main` et publication du tag encore en attente de confirmation explicite ; Sprint 10 non démarré.
 
 **Objectif**
 
-Formaliser les stratégies, indicateurs, paramètres par paire, régimes de marché et constantes sans exécution d’ordre.
+Livrer la fondation interne « Swift Sentinel » en mode observe-only : recevoir un snapshot OHLCV ou un état de marché déjà disponible dans l’application et produire une analyse structurée, sans aucune possibilité d’exécution. Y est adjointe une fondation de sélection dynamique qui reste en analyse/simulation uniquement.
 
 **Périmètre inclus**
 
-- stratégies documentées ;
-- indicateurs ;
-- paramètres par paire ;
-- régimes de marché ;
-- constantes versionnées ;
-- tests déterministes et reproductibles.
+- Swift Sentinel en observe-only : types de snapshot, types d’analyse, détecteur de régime, classifieur d’opportunité ;
+- régimes `bull` / `bear` / `neutral` / `transition` / `unknown` ;
+- directions `long` / `short` / `none` et opportunités `watch` / `candidate` / `none` ;
+- confiance, qualité des données, raisons et `riskFlags` ;
+- `executionAllowed: false` en littéral sur toute sortie ;
+- fondation de sélection en analyse/simulation uniquement (30 paires fictives déterministes, indicateurs purs, scoring déterministe, risk gate, états `active` / `watch` / `frozen`) ;
+- tests déterministes (hausse, baisse, neutre, transition, volatilité excessive, données insuffisantes, signal contradictoire, SL/TP, invalidation, cooldown, drawdown, frais, symétrie LONG/SHORT) ;
+- documentation Sprint 09 correspondante.
 
-**Périmètre exclu**
+**Garde-fous confirmés**
 
-- exécution exchange ;
-- gestion de capital réel ;
-- décision autonome ;
-- trading réel.
+- aucun broker, aucun ordre, aucun appel réseau, aucun scheduler, aucun cron, aucun worker, aucun ML actif, aucune notification ;
+- live bloqué : aucun trading réel ni automatisé ;
+- `executionAllowed: false` ;
+- RBAC, `ControlledDemo`, `isolate/` et kill-switch inchangés ;
+- aucune dépendance ajoutée ;
+- analyse neutre si les données sont insuffisantes ou contradictoires.
 
-**Dépendances**
+**Reporté au Sprint 10**
 
-- données de marché lecture seule de `v0.3.0` ;
-- sources et paramètres validés ;
-- journaux disponibles.
-
-**Critères d’acceptation**
-
-- chaque stratégie et constante est documentée ;
-- résultats déterministes sur jeux de test ;
-- paramètres séparés du code lorsque nécessaire ;
-- absence de route d’exécution ;
-- restauration de la configuration vérifiée.
-
-**Risques**
-
-- surinterpréter un indicateur ;
-- introduire des paramètres non validés ;
-- connecter une stratégie à un ordre par défaut.
-
-**Restauration**
-
-Restaurer `v0.3.0` et désactiver les stratégies sans supprimer les données de test nécessaires à l’audit.
-
-**Passage au sprint suivant**
-
-Les stratégies doivent être testées sans possibilité d’exécution et approuvées pour le périmètre suivant.
+- paramètres métier ;
+- univers final des paires ;
+- calibration ;
+- stratégies configurées ;
+- opérations de configuration.
 
 **État du trading réel**
 
 Interdit.
 
-### v0.5.0 — Sprint 10 — Risque, veto, arrêts d’urgence et God mode
-
-**Objectif**
-
-Construire le moteur de risque, le veto, les limites, le kill switch et les arrêts d’urgence, puis spécifier le God mode système séparé des groupes.
-
-**Périmètre inclus**
-
-- limites de risque ;
-- règles de veto ;
-- kill switch ;
-- arrêts d’urgence ;
-- états bloqué/autorisé ;
-- spécification du God mode système ;
-- limites absolues du God mode ;
-- tests de priorité, d’échec sûr et de reprise contrôlée.
-
-**Périmètre exclu**
-
-- activation du trading réel ;
-- contournement du kill switch ;
-- exécution exchange ;
-- activation du trading par le God mode ;
-- décision ML autonome.
-
-**Dépendances**
-
-- stratégies et paramètres de `v0.4.0` ;
-- journaux, permissions et restauration ;
-- validation des règles de risque par le Product Conceptor.
-
-**Critères d’acceptation**
-
-- blocage par défaut en cas d’incertitude ;
-- kill switch testable, visible et prioritaire ;
-- limites et veto journalisés ;
-- God mode séparé des groupes, sans contournement des garde-fous ;
-- arrêts d’urgence vérifiés ;
-- reprise soumise à autorisation explicite ;
-- tests négatifs complets.
-
-**Risques**
-
-- garde-fou contournable ;
-- état bloqué mal persisté ;
-- reprise automatique dangereuse.
-
-**Restauration**
-
-Restaurer `v0.4.0` et désactiver le moteur de risque sans réactiver de chemin d’exécution.
-
-**Passage au sprint suivant**
-
-Aucun scheduler ou worker ne peut passer avant l’audit et l’acceptation du moteur de risque.
-
-**État du trading réel**
-
-Interdit.
-
-### v0.6.0 — Sprint 11 — Scheduler, worker et tâches contrôlées
-
-**Objectif**
-
-Introduire un scheduler, un worker, des tâches idempotentes, des notifications et des exports contrôlés après mise en place du moteur de risque.
-
-**Périmètre inclus**
-
-- scheduler ;
-- worker ;
-- tâches idempotentes ;
-- reprises et erreurs ;
-- notifications contrôlées ;
-- exports contrôlés ;
-- observabilité des tâches.
-
-**Périmètre exclu**
-
-- activation du trading réel ;
-- ordre exchange ;
-- tâche non idempotente ;
-- contournement du kill switch ou du veto.
-
-**Dépendances**
-
-- moteur de risque de `v0.5.0` ;
-- journaux, permissions et procédure d’arrêt ;
-- infrastructure d’exécution approuvée.
-
-**Critères d’acceptation**
-
-- tâches idempotentes démontrées ;
-- scheduler et worker arrêtables ;
-- erreurs, reprises et doublons maîtrisés ;
-- notifications sans secret ;
-- exports contrôlés et auditables ;
-- arrêt global testé.
-
-**Risques**
-
-- exécution en double ;
-- reprise après panne non sûre ;
-- automatisation déclenchée malgré un blocage.
-
-**Restauration**
-
-Arrêter scheduler et worker, restaurer `v0.5.0`, puis vérifier l’absence de tâche active.
-
-**Passage au sprint suivant**
-
-Une revue d’idempotence, d’arrêt et d’observabilité doit être acceptée.
-
-**État du trading réel**
-
-Interdit.
-
-### v0.7.0 — Sprint 12 — Paper trading et simulation complète
-
-**Objectif**
-
-Simuler le pipeline complet en paper trading avec erreurs, frais, slippage et replay, sans ordre réel.
-
-**Périmètre inclus**
-
-- paper trading ;
-- simulation du pipeline complet ;
-- erreurs ;
-- frais ;
-- slippage ;
-- replay ;
-- comparaison des résultats et journalisation.
-
-**Périmètre exclu**
-
-- ordre réel ;
-- clé exchange d’écriture ;
-- capital réel ;
-- activation automatique depuis une simulation.
-
-**Dépendances**
-
-- moteur de risque de `v0.5.0` ;
-- tâches contrôlées de `v0.6.0` ;
-- stratégies et données de marché validées.
-
-**Critères d’acceptation**
-
-- pipeline simulé de bout en bout ;
-- frais et slippage reproductibles ;
-- erreurs et rejets couverts ;
-- replay déterministe ;
-- aucune requête d’ordre réel ;
-- résultats audités et restaurables.
-
-**Risques**
-
-- simulation trop éloignée des contraintes réelles ;
-- confusion paper/live ;
-- replay non déterministe.
-
-**Restauration**
-
-Désactiver le paper trading et restaurer `v0.6.0` avec les jeux de simulation archivés séparément.
-
-**Passage au sprint suivant**
-
-Le pipeline simulé doit être accepté comme simulation uniquement, avec ses limites explicitement documentées.
-
-**État du trading réel**
-
-Interdit.
-
-### v0.8.0 — Sprint 13 — Machine Learner contrôlé
-
-**Objectif**
-
-Ajouter un Machine Learner contrôlé en mode observe, avec propositions de paramètres, validation humaine et rollback.
-
-**Périmètre inclus**
-
-- mode observe ;
-- propositions de paramètres ;
-- validation humaine ;
-- journal des versions et décisions ;
-- rollback explicite ;
-- jeux de données contrôlés et évaluations reproductibles.
-
-**Périmètre exclu**
-
-- décision automatique ;
-- application automatique de paramètres ;
-- entraînement non contrôlé ;
-- connexion directe à une exécution réelle ;
-- suppression du veto humain.
-
-**Dépendances**
-
-- simulation paper trading de `v0.7.0` ;
-- moteur de risque ;
-- gouvernance des données et validation humaine.
-
-**Critères d’acceptation**
-
-- mode observe techniquement distinct ;
-- chaque proposition possède une trace et une validation ;
-- rollback testé ;
-- aucune proposition ne peut déclencher un ordre ;
-- évaluations et limites documentées ;
-- arrêt du module vérifié.
-
-**Risques**
-
-- dérive des données ;
-- interprétation excessive d’un score ;
-- application implicite d’une proposition.
-
-**Restauration**
-
-Désactiver le Machine Learner, restaurer la dernière configuration validée de `v0.7.0` et conserver les journaux d’audit.
-
-**Passage au sprint suivant**
-
-La validation humaine, le rollback et les limites doivent être démontrés avant la Release Candidate.
-
-**État du trading réel**
-
-Interdit.
-
-### v0.9.0 — Sprint 14 — Sécurité, God mode et Release Candidate
-
-**Objectif**
-
-Finaliser la sécurité, le God mode, les secrets, l’authentification forte, le monitoring, les sauvegardes, la restauration, le rollback et la Release Candidate.
-
-**Périmètre inclus**
-
-- gestion sécurisée des secrets ;
-- authentification forte ;
-- God mode sécurisé, audité et séparé des rôles de groupe ;
-- vérification des limites absolues du God mode ;
-- monitoring ;
-- sauvegarde ;
-- restauration ;
-- rollback ;
-- contrôles d’accès ;
-- tests de sécurité ;
-- Release Candidate auditable.
-
-**Périmètre exclu**
-
-- autorisation implicite du trading réel ;
-- publication sans validation ;
-- secret dans Git ;
-- contournement des arrêts d’urgence ou du Go/No-Go.
-
-**Dépendances**
-
-- Machine Learner contrôlé de `v0.8.0` ;
-- moteur de risque, scheduler et paper trading ;
-- procédures d’exploitation et de restauration.
-
-**Critères d’acceptation**
-
-- aucun secret dans les sources ou artefacts livrés ;
-- authentification forte et permissions auditées ;
-- monitoring et alertes vérifiés ;
-- sauvegarde et restauration testées ;
-- rollback démontré ;
-- Release Candidate reproductible ;
-- rapport de sécurité accepté.
-
-**Risques**
-
-- couverture de sécurité incomplète ;
-- restauration non testée en conditions réalistes ;
-- confondre Release Candidate et autorisation de production.
-
-**Restauration**
-
-Revenir à `v0.8.0` ou à la dernière Release Candidate validée, révoquer les accès concernés et vérifier les sauvegardes.
-
-**Passage au sprint suivant**
-
-Le Product Conceptor doit accepter le rapport de sécurité et autoriser explicitement l’évaluation finale `v1.0.0`.
-
-**État du trading réel**
-
-Interdit.
-
-### v1.0.0 — Sprint 15 — Socle complet et Go/No-Go humain
-
-**Objectif**
-
-Fournir un socle complet techniquement prêt pour un éventuel trading réel supervisé, après validation Go/No-Go humaine.
-
-**Périmètre inclus**
-
-- intégration des composants validés des sprints précédents ;
-- contrôles d’accès, sessions, journaux et audit ;
-- God mode séparé, sécurisé et audité ;
-- données de marché et séparation lecture/écriture ;
-- provider validé en lecture seule avec un seul provider actif ;
-- stratégies et moteur de risque ;
-- kill switch et arrêts d’urgence ;
-- scheduler et worker contrôlés ;
-- paper trading et replay ;
-- Machine Learner en mode contrôlé avec validation humaine ;
-- sécurité, monitoring, sauvegarde, restauration et rollback ;
-- rapport Release Candidate et dossier de décision Go/No-Go.
-
-**Périmètre exclu avant décision humaine**
-
-- activation automatique du trading réel ;
-- exécution d’ordre sans autorisation séparée ;
-- suppression du veto ou du kill switch ;
-- passage en production sans décision tracée ;
-- comportement financier non couvert par les tests et l’audit.
-
-**Dépendances**
-
-- acceptation de `v0.9.0` ;
-- validation de tous les critères des sprints précédents ;
-- provider lecture seule validé et limité à un seul provider actif ;
-- God mode sécurisé et audité ;
-- procédures de restauration et rollback testées ;
-- décision humaine du Product Conceptor.
-
-**Critères d’acceptation**
-
-- tous les composants du socle sont intégrés et audités ;
-- les tests, le build et les contrôles de sécurité passent ;
-- aucun secret n’est committé ;
-- le paper trading et les replays sont reproductibles ;
-- les limites, veto, kill switch et arrêts d’urgence sont testés ;
-- les limites absolues du God mode sont vérifiées ;
-- le provider actif est validé en lecture seule et aucun second provider n’est actif ;
-- sauvegarde, restauration et rollback sont démontrés ;
-- le monitoring est opérationnel ;
-- le dossier Go/No-Go est complet ;
-- une validation humaine séparée est enregistrée avant toute autorisation d’exécution réelle.
-
-**Risques**
-
-- considérer la complétude technique comme une décision financière ;
-- autoriser une exécution avant le Go/No-Go ;
-- sous-estimer une limite ou un scénario d’arrêt ;
-- perdre la traçabilité de la décision humaine.
-
-**Restauration**
-
-Restaurer `v0.9.0` ou la dernière Release Candidate validée, désactiver toute autorisation d’exécution et vérifier le kill switch, le rollback et les sauvegardes.
-
-**Passage au sprint suivant**
-
-Aucun sprint automatique ne suit `v1.0.0`. Une éventuelle autorisation de trading réel doit faire l’objet d’une décision humaine séparée, explicite, tracée et réversible.
-
-**État du trading réel**
-
-Techniquement préparé mais interdit par défaut. Autorisable uniquement après un Go/No-Go humain séparé.
-
-## 4. Règles de progression et de doute
+### Sprint 10
+
+Sprint 10 : configuration métier et validation des paramètres — périmètre à définir après clôture et synchronisation du Sprint 09.
+
+## 4. Garde-fous jusqu’à v1.0.0
+
+Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :
+
+- aucun solde réel ;
+- aucun provider réel activé ;
+- aucun secret ;
+- aucun `.env` commité ;
+- aucun ordre ;
+- aucun trading ;
+- aucun dépôt ;
+- aucun retrait ;
+- aucune mutation distante ;
+- aucun WebSocket ;
+- aucun scheduler ;
+- aucun worker ;
+- aucun ML décisionnel ;
+- aucune synchronisation exchange ;
+- `isolate/` inchangé ;
+- portefeuille démo source de vérité ;
+- audit append-only ;
+- viewer/moderator conservés.
+
+## 5. Règles de progression et de doute
 
 La présence d’un sprint dans cette roadmap ne constitue pas une autorisation d’implémentation. Ne jamais :
 
 - lancer un sprint futur automatiquement ;
 - implémenter une fonctionnalité uniquement parce qu’elle apparaît ici ;
 - considérer une documentation comme une fonctionnalité codée ;
-- connecter un exchange ou provider avant le Sprint 08 ;
+- connecter un exchange ou activer un provider réel sans validation explicite ;
 - activer plusieurs providers simultanément ;
-- activer un worker avant le moteur de risque ;
-- activer le Machine Learner en mode décisionnel sans validation ;
+- activer un scheduler, un worker, un WebSocket ou une synchronisation exchange sans validation explicite ;
+- activer un ML décisionnel sans validation ;
 - activer le trading réel avant `v1.0.0` et le Go/No-Go humain ;
-- contourner le kill switch ou les limites du God mode ;
-- activer le trading réel via le God mode ;
-- commiter des secrets ;
-- modifier la stack sans accord.
+- commiter des secrets ou un fichier `.env` ;
+- modifier la stack sans accord ;
+- modifier `isolate/`.
 
 En cas de doute :
 
@@ -948,7 +601,7 @@ En cas de doute :
 5. ne pas activer d’automatisation ;
 6. poser une question explicite au Product Conceptor.
 
-## 5. Gouvernance de version
+## 6. Gouvernance de version
 
 Chaque sprint validé doit produire un état reproductible, une documentation de clôture, un commit identifiable et un tag correspondant. Aucun commit ni tag ne doit être créé sans confirmation séparée de l’utilisateur.
 
