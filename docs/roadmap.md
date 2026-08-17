@@ -553,6 +553,113 @@ Interdit.
 
 Sprint 10 : configuration métier et validation des paramètres — périmètre à définir après clôture et synchronisation du Sprint 09.
 
+### v0.6.0 — Sprint 11 — Readiness : scheduler, worker, notifications et exports
+
+**Statut :** Préparation documentaire puis contrats purs — **aucune activation** ; scheduler, worker, notifications et exports restent **désactivés par défaut** (`schedulerEnabled: false`, `workerEnabled: false`, `notificationsEnabled: false`, `nightlyExportEnabled: false`), fail-closed.
+
+**Portée**
+
+- contrats purs d'un cycle scheduler : fonction déclenchée par l'appelant, jamais un processus résident ni un `setInterval`/`cron` autonome ;
+- contrats worker, notifications et exports nightly, plans et validateurs ;
+- tests de contrats (`tests/sprint-11-contracts.test.ts`).
+
+**Garde-fous maintenus**
+
+- aucun scheduler, worker, cron, timer ou notification actif ;
+- aucun broker, ordre ou appel réseau ; `executionAllowed: false` ;
+- kill-switch, Risk Engine, RBAC, ControlledDemo et `isolate/` inchangés.
+
+**État**
+
+Aucun Go live ni trading réel : le live reste interdit et aucune promesse d'exécution automatique n'est faite.
+
+### v0.7.0 — Sprint 12 — Paper trading déterministe, sans ordre réel ni mode live
+
+**Statut :** Clôturé — paper engine, fill/exit simulators, mark-to-market, position-ledger et paper-events implémentés localement et testés (`tests/paper-trading.test.ts`, 28 tests) ; déterminisme vérifié.
+
+**Portée**
+
+- planification paper : plan refusé sans plan d'entrée/SL/TP, config pending ou kill-switch actif ;
+- ouverture, mark-to-market et sorties simulées (stop-loss, take-profit) sur capital virtuel isolé ;
+- événements paper append-only, sans donnée sensible, `executionAllowed: false` sur toute sortie.
+
+**Garde-fous maintenus**
+
+- aucun ordre réel, aucun broker, aucun mode live, aucun réseau ;
+- scheduler, worker, notifications, exports et ML désactivés ;
+- kill-switch, Risk Engine et veto souverains.
+
+**État**
+
+Le live reste interdit ; le paper simule uniquement des décisions et positions virtuelles.
+
+### v0.8.0 — Sprint 13 — Controlled shadow learner foundation
+
+**Statut :** Clôturé — commit `71cc8d6` et tag annoté `v0.8.0` sur `main` ; fondation ML en observation/shadow contrôlé, **sans autorité d'exécution**.
+
+**Portée**
+
+- types, config, feature-contract et feature-validation ML ;
+- authority-gate : le ML ne modifie jamais une décision déterministe ;
+- shadow évaluateur local et déterministe : aucune API, aucun modèle externe, aucun entraînement, aucun réseau ; même entrée = même sortie ;
+- évaluation pure (précision, rappel, calibration, drawdown simulé…), journal d'événements ML sans donnée sensible, registre de versions (promotion manuelle uniquement) ;
+- moteur ML : modes `disabled` et `shadow` uniquement.
+
+**Garde-fous maintenus**
+
+- données insuffisantes ou contradictoires → no-trade ; probabilités et confiance bornées dans [0, 1] ;
+- `executionAllowed: false` littéral partout ;
+- kill-switch, Risk Engine et veto prioritaires et souverains.
+
+**État**
+
+L'observation reste sans exécution : aucun ML décisionnel, aucun Go live ni trading réel.
+
+### v0.9.0 — Sprint 14 — Sécurité, exploitation, audit et Release Candidate (préparation)
+
+**Statut :** Préparation documentaire — **aucune activation, aucun défaut critique** ; audit sécurité (12 contrôles) conforme ; cartographie, inventaire frontend, procédures de rollback et d'incident, périmètre ControlledDemo et Go/No-Go documentés ; tests de garde-fous durables écrits (`tests/rc-guardrails.test.ts`, 13 tests) ; version cible `v0.9.0` **non confirmée**.
+
+**Portée**
+
+- cartographie des modules et limites du périmètre ;
+- audit sécurité en lecture seule : secrets, réseau, broker, ordres, RBAC, ControlledDemo, kill-switch, live ;
+- inventaire des variables d'environnement (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — noms uniquement, sans valeur) ;
+- scans durables : secrets, réseau, SDK broker, primitives d'ordre, live/automatisation, invariants de sécurité.
+
+**Garde-fous maintenus**
+
+- aucun broker, ordre, appel réseau, scheduler, worker, notification ou export actif ;
+- kill-switch actif, Risk Engine et veto souverains, `executionAllowed: false` ;
+- RBAC, ControlledDemo et `isolate/` inchangés.
+
+**État**
+
+Aucune activation live ni exécutoire ; la clôture Git et le tag restent soumis à une décision humaine explicite.
+
+### Sprint 15 — Tests de robustesse et propriétés sur les garde-fous
+
+**Statut :** Terminé localement (Phases 1 à 5) — sept nouveaux fichiers de tests : `tests/rbac.test.ts` (31), `tests/demo-controls.test.ts` (11), `tests/audit.test.ts` (18), `tests/backend-status.test.ts` (10), `tests/providers-registry.test.ts` (16), `tests/paper-events.test.ts` (18), `tests/pipeline-replay.test.ts` (10) ; **416 tests / 0 fail / 1 667 assertions — 19 fichiers** ; `src/` inchangé.
+
+**Portée**
+
+- RBAC : matrice complète des 15 permissions, hiérarchie owner → viewer, refus par défaut, transitions de session (close/block, raison obligatoire) ;
+- ControlledDemo : état sûr et rejet de chaque déviation (mode, source, persistance, garde-fous, features) ;
+- audit : validation append-only, champs requis, métadonnées sensibles interdites ;
+- backend : `not_configured` / `incomplete` / `configured`, non-exposition des URL et clés ;
+- providers : sélection unique, désactivation, RBAC, wrappers demo-readonly sans client réseau ;
+- paper events : 9 kinds, déterminisme, sanitisation des raisons, limites documentées ;
+- pipeline replay : déterminisme complet Sentinel → Selector → Risk → Paper → ML shadow → authority gate, kill-switch/veto, rejet des données `live`, absence de look-ahead.
+
+**Garde-fous maintenus**
+
+- tests locaux, déterministes, sans écriture, réseau, horloge ni aléa ;
+- `executionAllowed: false` sur toutes les sorties ; kill-switch, Risk Engine et veto souverains ;
+- RBAC et ControlledDemo inchangés ; aucune capacité live ou exécutoire ajoutée.
+
+**État**
+
+Aucun Go live ni trading réel ; la clôture Git et le tag restent soumis à une décision humaine explicite.
+
 ## 4. Garde-fous jusqu’à v1.0.0
 
 Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :
