@@ -683,6 +683,29 @@ Aucun Go live ni trading réel ; la clôture Git et le tag restent soumis à une
 
 Aucun Go live ni trading réel : durcissement local et non exécutoire uniquement ; la clôture Git et le tag restent soumis à une décision humaine explicite.
 
+### Sprint 17 — Gouvernance de version (métadonnée et test statique)
+
+**Statut :** Alignement contrôlé de la métadonnée de version — référence de départ `v0.10.0`/`f941bc0` ; version de clôture visée **`0.11.0`** (futur tag annoté `v0.11.0`, non encore créé ni publié), `package.json.version` passé de `0.1.0` → `0.11.0` ; fenêtre pré-tag déclarée (statut `pending-release` du test statique) ; **447 tests / 0 fail / 1 795 assertions — 20 fichiers** ; `src/` et `bun.lock` intacts.
+
+**Portée**
+
+- `package.json.version = "0.11.0"` — modification limitée au champ `version` (scripts, dependencies, devDependencies, name, private, engines : inchangés) ;
+- nouveau test statique `tests/version-metadata.test.ts` : helpers purs (`parseSemVer`, `parseReleaseTag`, `compareSemVer`, `latestReleaseTag`, `checkVersionAlignment`) testés par fixtures, plus lecture locale réelle de `package.json` et des refs de tags (`.git/refs/tags/` + `.git/packed-refs`) — local, déterministe, sans réseau, sans shell, sans écriture ;
+- règle stricte : `package.json.version ===` dernier tag de release local SemVer `vX.Y.Z` sans préfixe `v` ; absence de tag local = informatif non bloquant ; package invalide ou divergence = échec explicite fail-closed ;
+- fenêtre de clôture contrôlée : tant que `v0.11.0` n'existe pas dans les refs locales, l'état « package `0.11.0` / dernier tag `v0.10.0` » est déclaré via `closingWindow: true` (statut `pending-release`, prochain patch/minor uniquement) ; après création du tag annoté `v0.11.0`, alignement strict uniquement ;
+- documentation : `docs/sprints/sprint-17-versioning.md` ; RC §4.5 actualisé (point gouvernance résolu au Sprint 17).
+
+**Garde-fous maintenus**
+
+- aucun changement sous `src/` ; `bun.lock` byte-identique ; aucune dépendance ajoutée, mise à jour ou supprimée ;
+- `executionAllowed: false` partout ; kill-switch, Risk Engine et veto souverains ; RBAC et ControlledDemo non assouplis ;
+- aucun réseau, broker, ordre, scheduler, worker, notification/export actif ; aucun ML décisionnel ; aucun `Date.now()` ni aléa ;
+- `isolate/` hors périmètre absolu.
+
+**État**
+
+Aucun Go live ni trading réel : alignement purement métadonnée/documentaire et test local ; la clôture Git et le tag restent soumis à une décision humaine explicite.
+
 ## 4. Garde-fous jusqu’à v1.0.0
 
 Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :
@@ -734,5 +757,7 @@ En cas de doute :
 ## 6. Gouvernance de version
 
 Chaque sprint validé doit produire un état reproductible, une documentation de clôture, un commit identifiable et un tag correspondant. Aucun commit ni tag ne doit être créé sans confirmation séparée de l’utilisateur.
+
+**Règle de synchronisation version / tag (Sprint 17) :** `package.json.version` (source de vérité de la métadonnée) doit correspondre, au moment de la clôture, au dernier tag annoté de release local `vX.Y.Z` sans le préfixe `v` — SemVer strict `X.Y.Z`, comparaison numérique par composante. La fenêtre entre le commit de clôture et la création du tag annoté est temporaire et documentée : le test statique retourne alors un statut `pending-release` déclaré (option `closingWindow: true`, prochain patch/minor uniquement), jamais une tolérance de divergence arbitraire ; la vérification statique du caractère annoté relève de la procédure de clôture Git (`git show <tag>`).
 
 La roadmap est un document de planification. Sa création ou sa mise à jour ne ferme aucun sprint, ne modifie pas la version applicative, ne lance pas de fonctionnalité et n’autorise pas le trading réel.

@@ -150,8 +150,8 @@ Périmètre : `src/App.tsx` + données et libs rendues (`src/data/*`, `src/lib/o
 - `occurredAt` et le `type` sont désormais validés au runtime dans `createPaperEvent` via `validatePaperEventInput` (issues `invalid-type` / `missing-date` / `invalid-date`, retour `PaperEvent | null`, sans exception ni génération de date) — `src/paper/paper-events.ts`, vérifié dans `tests/paper-events.test.ts` (23 tests) ;
 - référence complète : `docs/sprints/sprint-16-hardening.md`.
 
-**Sujet de gouvernance distinct (non traité par le Sprint 16) :**
-- `package.json` reste à `0.1.0` malgré les tags jusqu'à `v0.9.0` — décision humaine à planifier séparément, sans impact sur le durcissement.
+**Sujet de gouvernance — résolu au Sprint 17 :**
+- l'écart `package.json` (`0.1.0`) versus tags de release a été traité par le Sprint 17 : version de clôture visée **`0.11.0`** (futur tag annoté `v0.11.0`, non encore créé), règle stricte `package.json.version ===` dernier tag SemVer `vX.Y.Z` local sans préfixe `v`, et fenêtre de clôture pré-tag explicitement déclarée dans le test statique (statut `pending-release`, prochain patch/minor uniquement, divergence arbitraire fail-closed) — référence : `docs/sprints/sprint-17-versioning.md`, vérifié par `tests/version-metadata.test.ts`.
 
 ---
 
