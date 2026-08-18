@@ -293,11 +293,19 @@ Le RC présente le démonstrateur **exactement dans cet état** : rien de plus, 
 | Paper pipeline | plans, positions simulées, SL/TP, PnL, déterminisme | ✅ déjà couvert |
 | ML authority | hiérarchie kill-switch → … → ML, interdictions absolues | ✅ déjà couvert |
 | Absence de look-ahead | paper et ML | ✅ déjà couvert |
-| Reproductibilité | replay paper, ML déterministe, build | ✅ en partie / ⏳ à compléter |
+| Reproductibilité | replay paper, ML déterministe, build | unité : ✅ renforcée au Sprint 18 ; pipeline : ✅ partiellement couverte ; build : ⏳ non vérifiée dans ce Sprint ; dépendances : ⏳ verrou local seulement, revue complète ouverte ; artefacts : ⏳ non vérifiée |
 | Rollback | procédure documentée (§6) + rollback logique ML | ✅ documenté / rollback logique testé |
 | Build | `bun run build` statique reproductible | ✅ dernier contrôle vert |
 | Typecheck | `bun tsc -b --noEmit` | ✅ vert |
 | Lint | `bun run lint` | ✅ vert |
+
+**Statut de reproductibilité par axe (Sprint 18)** — référence : `docs/sprints/sprint-18-reproducibility.md` :
+
+- **unité** : ✅ renforcée au Sprint 18 — tests de déterminisme « mêmes entrées → mêmes sorties » + immuabilité des entrées dans `tests/sentinel.test.ts`, `tests/selector.test.ts` et `tests/risk.test.ts` ;
+- **pipeline** : ✅ partiellement couverte — double exécution Sentinel → Selector → Risk → Paper → ML → authority gate dans `tests/pipeline-replay.test.ts` (chemin canonique et fixtures synthétiques) ;
+- **build** : ⏳ non vérifiée dans ce Sprint ;
+- **dépendances** : ⏳ verrou local seulement (`bun.lock` byte-identique), revue complète versions/vulnérabilités/licences ouverte ;
+- **artefacts** : ⏳ non vérifiée (aucun build/déploiement exécuté).
 
 ---
 

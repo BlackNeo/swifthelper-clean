@@ -706,6 +706,28 @@ Aucun Go live ni trading réel : durcissement local et non exécutoire uniquemen
 
 Aucun Go live ni trading réel : alignement purement métadonnée/documentaire et test local ; la clôture Git et le tag restent soumis à une décision humaine explicite.
 
+### Sprint 18 — Reproductibilité locale : tests de déterminisme et statut documenté
+
+**Statut :** Renforcement local, non exécutoire — référence `v0.11.0`/`879962d` ; trois tests de propriété de déterminisme ajoutés pour Sentinel, Selector et Risk ; **450 tests / 0 fail / 1 826 assertions — 20 fichiers** (état aligned réel : 447 → 450 tests, 1 791 → 1 826 assertions) ; `src/` et `bun.lock` intacts.
+
+**Portée**
+
+- tests de propriété « mêmes entrées → mêmes sorties » + immuabilité des entrées : `tests/sentinel.test.ts` (`analyzeMarket`), `tests/selector.test.ts` (`runEngine`), `tests/risk.test.ts` (`evaluateRisk`) ;
+- égalité structurelle stricte (`toEqual`) et `executionAllowed === false` vérifiés sur toutes les sorties ;
+- statut documenté des cinq axes de reproductibilité dans `docs/sprints/sprint-18-reproducibility.md` ; RC §11 actualisé ;
+- limites ouvertes conservées : build de production, reproductibilité d'artefacts (`dist/`) et revue complète versions/vulnérabilités/licences non vérifiés dans ce Sprint.
+
+**Garde-fous maintenus**
+
+- tests locaux, déterministes, sans écriture, réseau, horloge ni aléa ;
+- `executionAllowed: false` partout ; kill-switch, Risk Engine et veto souverains ; RBAC et ControlledDemo non assouplis ;
+- aucune capacité live, broker, ordre, réseau, scheduler, worker, notification/export ou ML décisionnel ajoutée ;
+- `isolate/` hors périmètre absolu.
+
+**État**
+
+Aucun Go live ni trading réel : renforcement de reproductibilité locale et documentation uniquement ; la clôture Git et le tag restent soumis à une décision humaine explicite.
+
 ## 4. Garde-fous jusqu’à v1.0.0
 
 Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :

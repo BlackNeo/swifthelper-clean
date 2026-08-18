@@ -390,3 +390,28 @@ describe('Risk Engine — executionAllowed === false partout', () => {
     }
   })
 })
+
+describe('Risk Engine — déterminisme (propriété)', () => {
+  test('deux appels identiques à evaluateRisk produisent un RiskDecision structurellement égal', () => {
+    const inputDecision = decision()
+    const inputAccount = accountState()
+    const decisionBefore = JSON.stringify(inputDecision)
+    const accountBefore = JSON.stringify(inputAccount)
+
+    const first = evaluateRisk(inputDecision, inputAccount, marketContext, fullConfig)
+    const second = evaluateRisk(inputDecision, inputAccount, marketContext, fullConfig)
+
+    expect(second).toEqual(first)
+    expect(second.verdict).toBe(first.verdict)
+    expect(second.vetoes).toEqual(first.vetoes)
+    expect(second.vetoReasons).toEqual(first.vetoReasons)
+    expect(second.sizing).toEqual(first.sizing)
+    expect(second.costs).toEqual(first.costs)
+    expect(second.guardrails).toEqual(first.guardrails)
+    expect(second.killSwitch).toBe(first.killSwitch)
+    expect(second.emergencyBrake).toBe(first.emergencyBrake)
+    expect(second.executionAllowed).toBe(false)
+    expect(JSON.stringify(inputDecision)).toBe(decisionBefore)
+    expect(JSON.stringify(inputAccount)).toBe(accountBefore)
+  })
+})

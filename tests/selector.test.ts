@@ -409,3 +409,27 @@ describe('moteur de sélection — gestion de position', () => {
     expect(nextEntrySize(10, 10, false)).toEqual({ size: 10, increasedAfterLoss: false })
   })
 })
+
+describe('moteur de sélection — déterminisme (propriété)', () => {
+  test('deux appels identiques à runEngine produisent un rapport structurellement égal', () => {
+    const universe = [
+      item('BULL', rising(), { lastVolume: 300 }),
+      item('BEAR', falling(), { lastVolume: 300 }),
+    ]
+    const before = JSON.stringify(universe)
+
+    const first = runEngine(universe, { killSwitchActive: false })
+    const second = runEngine(universe, { killSwitchActive: false })
+
+    expect(second).toEqual(first)
+    expect(second.summary).toEqual(first.summary)
+    expect(second.decisions).toEqual(first.decisions)
+    expect(second.selected).toEqual(first.selected)
+    expect(second.watch).toEqual(first.watch)
+    expect(second.frozen).toEqual(first.frozen)
+    expect(second.selected.map((d) => d.symbol)).toEqual(first.selected.map((d) => d.symbol))
+    expect(second.summary.killSwitchActive).toBe(false)
+    expect(second.decisions.every((d) => d.executionAllowed === false)).toBe(true)
+    expect(JSON.stringify(universe)).toBe(before)
+  })
+})

@@ -145,3 +145,27 @@ describe('Swift Sentinel — analyse observe-only', () => {
     expect(assessment.riskFlags).toContain('insufficient-data')
   })
 })
+
+describe('Swift Sentinel — déterminisme (propriété)', () => {
+  test('deux appels identiques à analyzeMarket produisent une sortie structurellement égale', () => {
+    const input = snapshot('s1', 'DEMO-ALPHA/SYN', bullish)
+    const before = JSON.stringify(input)
+
+    const first = analyzeMarket(input)
+    const second = analyzeMarket(input)
+
+    expect(second).toEqual(first)
+    expect(second.snapshotId).toBe(first.snapshotId)
+    expect(second.symbol).toBe(first.symbol)
+    expect(second.source).toBe(first.source)
+    expect(second.regime).toBe(first.regime)
+    expect(second.direction).toBe(first.direction)
+    expect(second.opportunity).toBe(first.opportunity)
+    expect(second.confidence).toBe(first.confidence)
+    expect(second.dataQuality).toBe(first.dataQuality)
+    expect(second.reasons).toEqual(first.reasons)
+    expect(second.riskFlags).toEqual(first.riskFlags)
+    expect(second.executionAllowed).toBe(false)
+    expect(JSON.stringify(input)).toBe(before)
+  })
+})
