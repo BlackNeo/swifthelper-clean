@@ -660,6 +660,29 @@ Aucune activation live ni exécutoire ; la clôture Git et le tag restent soumis
 
 Aucun Go live ni trading réel ; la clôture Git et le tag restent soumis à une décision humaine explicite.
 
+### Sprint 16 — Durcissement non exécutoire des contrats ControlledDemo et Paper Events
+
+**Statut :** Durcissement local, non exécutoire — référence `v0.9.0`/`ffc82ba` ; les deux limites documentées au Sprint 15 sont fermées ; **424 tests / 0 fail / 1 705 assertions — 19 fichiers** (+8 tests, +38 assertions) ; `src/` limité aux 3 modules autorisés (`demo-controls.ts`, `paper-events.ts`, `paper-engine.ts`).
+
+**Portée**
+
+- `isControlledDemoSafe()` exige `demo.status === 'ready'` (seul statut admis) ; toute valeur absente, null, inconnue ou différente → non sûr (fail-closed) ; autres contrôles et fixture inchangés (`tests/demo-controls.test.ts`, 14 tests) ;
+- `validatePaperEventInput(type, occurredAt)` : validation runtime pure, sans exception — `type` strictement dans les 9 kinds, `occurredAt` chaîne non vide, parseable, ISO 8601 complet (`YYYY-MM-DDTHH:mm:ss(.fraction)?(Z|±HH:mm)`) ; issues `invalid-type` / `missing-date` / `invalid-date` ;
+- `createPaperEvent()` retourne `PaperEvent | null` (null sur entrée invalide), sans génération de date ni fallback ; forme de l'événement inchangée sur entrée valide (déterminisme, sanitisation, `executionAllowed: false`) ;
+- `paper-engine.ts` : tous les appels passent par un helper fail-closed `eventList` — événement invalide omis, aucun fallback ni exception, statut du plan/position préservé ; logique market/sizing/risk/SL-TP/kill-switch inchangée ;
+- `appendPaperEvent` reste append-only ; documentation `docs/sprints/sprint-16-hardening.md` ; RC §4.5 mis à jour (limites résolues).
+
+**Garde-fous maintenus**
+
+- convention fail-closed sans exception dans `src/` ;
+- `executionAllowed: false` partout ; kill-switch, Risk Engine et veto souverains ; RBAC et ControlledDemo non assouplis ;
+- aucun réseau, broker, ordre, scheduler, worker, notification/export actif ; aucun ML décisionnel ; aucun `Date.now()` ni aléa ;
+- `isolate/` hors périmètre absolu.
+
+**État**
+
+Aucun Go live ni trading réel : durcissement local et non exécutoire uniquement ; la clôture Git et le tag restent soumis à une décision humaine explicite.
+
 ## 4. Garde-fous jusqu’à v1.0.0
 
 Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :

@@ -28,6 +28,9 @@ export type ControlledDemo = {
 
 export function isControlledDemoSafe(demo: ControlledDemo): boolean {
   return (
+    // Sprint 16 : le démonstrateur n'est sûr que s'il est explicitement prêt.
+    // Toute valeur absente, null, inconnue ou différente de 'ready' est fail-closed.
+    demo.status === 'ready' &&
     demo.mode === 'demo' &&
     demo.dataSource === 'synthetic' &&
     demo.persistence === 'local-only' &&

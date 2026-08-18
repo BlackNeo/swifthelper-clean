@@ -30,6 +30,19 @@ import {
 } from './paper-events'
 import type { PaperDirection, PaperPlan, PaperPosition, VirtualAccount } from './types'
 
+// Convention fail-closed (Sprint 16) : createPaperEvent retourne null sur entrée
+// runtime invalide. L'événement est alors omis — aucun fallback, aucune
+// exception, aucune génération de date ; le statut du plan/position reste intact.
+function eventList(
+  type: PaperEventType,
+  positionId: string | null,
+  occurredAt: string,
+  reason: string,
+): PaperEvent[] {
+  const event = createPaperEvent(type, positionId, occurredAt, reason)
+  return event === null ? [] : [event]
+}
+
 function buildPlan(
   decision: PaperDecision,
   state: PaperPlan['state'],
@@ -78,7 +91,7 @@ export function planPaperTrade(
     return {
       plan,
       riskDecision: null,
-      events: [createPaperEvent('paper-plan-rejected', plan.id, planTimestamp, reason)],
+      events: eventList('paper-plan-rejected', plan.id, planTimestamp, reason),
     }
   }
 
@@ -105,7 +118,7 @@ export function planPaperTrade(
     return {
       plan,
       riskDecision: null,
-      events: [createPaperEvent('paper-kill-switch-blocked', plan.id, planTimestamp, plan.reason)],
+      events: eventList('paper-kill-switch-blocked', plan.id, planTimestamp, plan.reason),
     }
   }
 
@@ -116,7 +129,7 @@ export function planPaperTrade(
     return {
       plan,
       riskDecision: null,
-      events: [createPaperEvent('paper-risk-blocked', plan.id, planTimestamp, reason)],
+      events: eventList('paper-risk-blocked', plan.id, planTimestamp, reason),
     }
   }
 
@@ -128,7 +141,7 @@ export function planPaperTrade(
     return {
       plan,
       riskDecision,
-      events: [createPaperEvent('paper-risk-blocked', plan.id, planTimestamp, reason)],
+      events: eventList('paper-risk-blocked', plan.id, planTimestamp, reason),
     }
   }
 
@@ -140,7 +153,7 @@ export function planPaperTrade(
   return {
     plan,
     riskDecision,
-    events: [createPaperEvent('paper-plan-created', plan.id, planTimestamp, plan.reason)],
+    events: eventList('paper-plan-created', plan.id, planTimestamp, plan.reason),
   }
 }
 
@@ -164,7 +177,7 @@ export function openPaperPosition(
     position: null,
     account,
     blockedReason: reason,
-    events: [createPaperEvent(eventType, plan.id, candle.timestamp, reason)],
+    events: eventList(eventType, plan.id, candle.timestamp, reason),
   })
 
   if (plan.state !== 'paper-planned') {
@@ -245,7 +258,7 @@ export function openPaperPosition(
     position,
     account: nextAccount,
     blockedReason: null,
-    events: [createPaperEvent('paper-position-opened', position.id, candle.timestamp, 'Position simulée ouverte.')],
+    events: eventList('paper-position-opened', position.id, candle.timestamp, 'Position simulée ouverte.'),
   }
 }
 
@@ -309,13 +322,13 @@ export function closePaperPosition(
   }
 
   const events: PaperEvent[] = [
-    createPaperEvent('paper-position-closed', position.id, candle.timestamp, `Sortie simulée : ${exitReason}.`),
+    ...eventList('paper-position-closed', position.id, candle.timestamp, `Sortie simulée : ${exitReason}.`),
   ]
   if (exitReason === 'stop-loss') {
-    events.push(createPaperEvent('paper-stop-triggered', position.id, candle.timestamp, 'Stop-loss simulé atteint.'))
+    events.push(...eventList('paper-stop-triggered', position.id, candle.timestamp, 'Stop-loss simulé atteint.'))
   }
   if (exitReason === 'take-profit') {
-    events.push(createPaperEvent('paper-take-profit-triggered', position.id, candle.timestamp, 'Take-profit simulé atteint.'))
+    events.push(...eventList('paper-take-profit-triggered', position.id, candle.timestamp, 'Take-profit simulé atteint.'))
   }
 
   return { position: closed, account: nextAccount, events }
@@ -378,14 +391,14 @@ export function applyPartialClose(
     dailyLossPct: computeDailyLossPct(account.initialBalance, nextBalance),
   }
 
-  const event = createPaperEvent(
+  const events = eventList(
     fullyClosed ? 'paper-position-closed' : 'paper-position-updated',
     position.id,
     candle.timestamp,
     `Sortie partielle simulée (${(fraction * 100).toFixed(2)} %).`,
   )
 
-  return { position: updated, account: nextAccount, events: [event] }
+  return { position: updated, account: nextAccount, events }
 }
 
 export function expirePlan(
@@ -401,7 +414,7 @@ export function expirePlan(
   }
   return {
     plan: { ...plan, state: 'expired', reason: 'Plan expiré (fenêtre dépassée).' },
-    events: [createPaperEvent('paper-plan-rejected', plan.id, candleTimestamp, 'Plan expiré (fenêtre dépassée).')],
+    events: eventList('paper-plan-rejected', plan.id, candleTimestamp, 'Plan expiré (fenêtre dépassée).'),
   }
 }
 
@@ -436,7 +449,7 @@ export function replayPosition(
   for (let i = 1; i < candles.length; i++) {
     const candle = candles[i]
     position = markToMarket(position, candle)
-    events.push(createPaperEvent('paper-position-updated', position.id, candle.timestamp, 'Mark-to-market mis à jour.'))
+    events.push(...eventList('paper-position-updated', position.id, candle.timestamp, 'Mark-to-market mis à jour.'))
 
     const exit = simulateExit(position, candle, context)
     if (exit.shouldExit) {

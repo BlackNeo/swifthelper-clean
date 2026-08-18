@@ -8,7 +8,9 @@ import {
   appendPaperEvent,
   createPaperEvent,
   paperEventTypes,
+  validatePaperEventInput,
   type PaperEvent,
+  type PaperEventType,
 } from '../src/paper/paper-events'
 import {
   DEFAULT_PAPER_CONFIG,
@@ -29,6 +31,19 @@ import type {
 import type { OhlcvCandle } from '../src/sentinel/types'
 
 const TS = '2026-08-01T00:00:00.000Z'
+
+// Sprint 16 : createPaperEvent retourne null sur entrée runtime invalide.
+// Les chemins valides passent par ce helper qui exige un événement non null.
+function validEvent(
+  type: PaperEventType,
+  positionId: string | null,
+  occurredAt: string,
+  reason: string,
+): PaperEvent {
+  const event = createPaperEvent(type, positionId, occurredAt, reason)
+  expect(event).not.toBeNull()
+  return event as PaperEvent
+}
 
 const riskConfig: RiskConfig = {
   maxDrawdownPct: 0.1,
@@ -116,49 +131,49 @@ describe('Événements paper — création pure', () => {
       'paper-kill-switch-blocked',
     ])
     for (const type of paperEventTypes) {
-      const event = createPaperEvent(type, 'pos-1', TS, 'Raison.')
+      const event = validEvent(type, 'pos-1', TS, 'Raison.')
       expect(event.type).toBe(type)
       expect(event.executionAllowed).toBe(false)
     }
   })
 
   test('déterminisme : mêmes entrées → même identifiant', () => {
-    const first = createPaperEvent('paper-plan-created', 'pos-1', TS, 'Plan validé.')
-    const second = createPaperEvent('paper-plan-created', 'pos-1', TS, 'Plan validé.')
+    const first = validEvent('paper-plan-created', 'pos-1', TS, 'Plan validé.')
+    const second = validEvent('paper-plan-created', 'pos-1', TS, 'Plan validé.')
     expect(first.id).toBe(second.id)
   })
 
   test('événements distincts → identifiants distincts', () => {
-    const a = createPaperEvent('paper-plan-created', 'pos-1', TS, 'Raison.')
-    const b = createPaperEvent('paper-plan-created', 'pos-2', TS, 'Raison.')
-    const c = createPaperEvent('paper-plan-rejected', 'pos-1', TS, 'Raison.')
+    const a = validEvent('paper-plan-created', 'pos-1', TS, 'Raison.')
+    const b = validEvent('paper-plan-created', 'pos-2', TS, 'Raison.')
+    const c = validEvent('paper-plan-rejected', 'pos-1', TS, 'Raison.')
     expect(a.id).not.toBe(b.id)
     expect(a.id).not.toBe(c.id)
   })
 
   test('raison sensible → remplacée par reason-sanitized', () => {
-    const event = createPaperEvent('paper-plan-rejected', 'pos-1', TS, 'contact@example.com')
+    const event = validEvent('paper-plan-rejected', 'pos-1', TS, 'contact@example.com')
     expect(event.reason).toBe('reason-sanitized')
   })
 
   test('raison contenant un mot sensible (token/secret) → sanitized', () => {
-    const event = createPaperEvent('paper-plan-rejected', 'pos-1', TS, 'un token secret est présent')
+    const event = validEvent('paper-plan-rejected', 'pos-1', TS, 'un token secret est présent')
     expect(event.reason).toBe('reason-sanitized')
   })
 
   test('raison normale conservée', () => {
-    const event = createPaperEvent('paper-position-closed', 'pos-1', TS, 'Sortie simulée.')
+    const event = validEvent('paper-position-closed', 'pos-1', TS, 'Sortie simulée.')
     expect(event.reason).toBe('Sortie simulée.')
   })
 
   test('positionId null accepté', () => {
-    const event = createPaperEvent('paper-plan-created', null, TS, 'Plan.')
+    const event = validEvent('paper-plan-created', null, TS, 'Plan.')
     expect(event.positionId).toBeNull()
     expect(event.executionAllowed).toBe(false)
   })
 
   test('un événement ne porte aucun champ sensible', () => {
-    const event = createPaperEvent('paper-risk-blocked', 'pos-1', TS, 'contact@example.com')
+    const event = validEvent('paper-risk-blocked', 'pos-1', TS, 'contact@example.com')
     expect(Object.keys(event).sort()).toEqual([
       'executionAllowed',
       'id',
@@ -171,8 +186,8 @@ describe('Événements paper — création pure', () => {
   })
 
   test('appendPaperEvent : append-only, immutabilité du journal initial', () => {
-    const first = createPaperEvent('paper-plan-created', 'pos-1', TS, 'Plan.')
-    const second = createPaperEvent('paper-position-opened', 'pos-1', TS, 'Ouverte.')
+    const first = validEvent('paper-plan-created', 'pos-1', TS, 'Plan.')
+    const second = validEvent('paper-position-opened', 'pos-1', TS, 'Ouverte.')
     const log: PaperEvent[] = [first]
 
     const next = appendPaperEvent(log, second)
@@ -272,13 +287,42 @@ describe('Événements paper — issus de la simulation', () => {
   })
 })
 
-describe('Événements paper — limite observée', () => {
-  test('comportement observé : aucune validation runtime de occurredAt ni de type inconnu', () => {
-    // createPaperEvent n'applique aucune validation runtime : une date illisible
-    // est acceptée telle quelle et un type hors liste n'est contraint que par
-    // TypeScript. Constat documenté, sans exigence de changement de source.
-    const event = createPaperEvent('paper-plan-created', 'pos-1', 'not-a-date', 'Plan.')
-    expect(event.occurredAt).toBe('not-a-date')
-    expect(event.executionAllowed).toBe(false)
+describe('Événements paper — validation runtime des entrées (Sprint 16)', () => {
+  test('not-a-date (accepté au Sprint 15) → invalid-date et createPaperEvent null', () => {
+    const issues = validatePaperEventInput('paper-plan-created', 'not-a-date')
+    expect(issues).toContain('invalid-date')
+    expect(createPaperEvent('paper-plan-created', 'pos-1', 'not-a-date', 'Plan.')).toBeNull()
+  })
+
+  test('type inconnu → invalid-type et null', () => {
+    const issues = validatePaperEventInput('paper-mystery-type', TS)
+    expect(issues).toContain('invalid-type')
+    expect(createPaperEvent('paper-mystery-type' as PaperEventType, 'pos-1', TS, 'Plan.')).toBeNull()
+  })
+
+  test('occurredAt vide ou blanc → missing-date et null', () => {
+    expect(validatePaperEventInput('paper-plan-created', '')).toContain('missing-date')
+    expect(validatePaperEventInput('paper-plan-created', '   ')).toContain('missing-date')
+    expect(createPaperEvent('paper-plan-created', 'pos-1', '', 'Plan.')).toBeNull()
+    expect(createPaperEvent('paper-plan-created', 'pos-1', '   ', 'Plan.')).toBeNull()
+  })
+
+  test('date non parseable → invalid-date et null', () => {
+    expect(validatePaperEventInput('paper-plan-created', '2026-13-01T00:00:00.000Z')).toContain('invalid-date')
+    expect(createPaperEvent('paper-plan-created', 'pos-1', '2026-13-01T00:00:00.000Z', 'Plan.')).toBeNull()
+  })
+
+  test('date parseable mais non ISO strict → invalid-date et null', () => {
+    expect(validatePaperEventInput('paper-plan-created', '2026-08-01 00:00:00')).toContain('invalid-date')
+    expect(validatePaperEventInput('paper-plan-created', '2026-08-01')).toContain('invalid-date')
+    expect(createPaperEvent('paper-plan-created', 'pos-1', '2026-08-01 00:00:00', 'Plan.')).toBeNull()
+  })
+
+  test('date ISO valide → aucun issue et événement valide', () => {
+    expect(validatePaperEventInput('paper-plan-created', TS)).toEqual([])
+    const event = createPaperEvent('paper-plan-created', 'pos-1', TS, 'Plan.')
+    expect(event).not.toBeNull()
+    expect(event?.occurredAt).toBe(TS)
+    expect(event?.executionAllowed).toBe(false)
   })
 })

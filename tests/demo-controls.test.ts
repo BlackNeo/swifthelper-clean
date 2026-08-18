@@ -7,6 +7,7 @@ import {
   isControlledDemoSafe,
   type ControlledDemo,
   type DemoGuardrail,
+  type DemoRuntimeStatus,
   type InactiveDemoFeature,
 } from '../src/domain/demo-controls'
 import { controlledDemo } from '../src/data/demo-controls'
@@ -75,13 +76,21 @@ describe('Démonstrateur contrôlé — état sûr et déviations', () => {
     expect(isControlledDemoSafe(demoWithFeatures([deviated]))).toBe(false)
   })
 
-  test('comportement observé : demo.status n’est pas évalué par le prédicat', () => {
-    // Le prédicat vérifie mode, dataSource, persistence, garde-fous et features,
-    // mais pas le champ status. La fixture porte 'ready' ; une déviation seule
-    // sur status (ex. 'stopped') reste donc jugée sûre. Constat documenté, sans
-    // exigence de changement de source.
-    const stopped = demoWith({ status: 'stopped' })
-    expect(stopped.status).toBe('stopped')
-    expect(isControlledDemoSafe(stopped)).toBe(true)
+  test('statut ready explicite → sûr', () => {
+    expect(isControlledDemoSafe(demoWith({ status: 'ready' }))).toBe(true)
+  })
+
+  test('statut stopped → non sûr', () => {
+    expect(isControlledDemoSafe(demoWith({ status: 'stopped' }))).toBe(false)
+  })
+
+  test('statut absent (via cast) → non sûr', () => {
+    const withoutStatus = { ...controlledDemo } as Record<string, unknown>
+    delete withoutStatus.status
+    expect(isControlledDemoSafe(withoutStatus as unknown as ControlledDemo)).toBe(false)
+  })
+
+  test('statut inconnu (via cast) → non sûr', () => {
+    expect(isControlledDemoSafe(demoWith({ status: 'paused' as DemoRuntimeStatus }))).toBe(false)
   })
 })

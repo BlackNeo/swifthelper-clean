@@ -145,9 +145,13 @@ Périmètre : `src/App.tsx` + données et libs rendues (`src/data/*`, `src/lib/o
 - **`src/` inchangé** : aucun module applicatif, flag, constante ni contrat modifié (vérifié par `git diff --stat src/` vide) ;
 - **aucune capacité live ou exécutoire ajoutée** : les 7 fichiers sont locaux, déterministes, sans écriture, sans réseau, sans horloge ni aléa ; les scans durables (`tests/rc-guardrails.test.ts`) restent verts.
 
-**Limites observées (documentées par les tests, non corrigées) :**
-- `demo.status` n'est pas évalué par `isControlledDemoSafe` (constaté dans `tests/demo-controls.test.ts`) ;
-- `occurredAt` et le `type` ne sont pas totalement validés au runtime dans `createPaperEvent` (constaté dans `tests/paper-events.test.ts`).
+**Limites observées au Sprint 15 — résolues au Sprint 16 (durcissement non exécutoire) :**
+- `demo.status` est désormais évalué par `isControlledDemoSafe` : seul `status === 'ready'` est sûr, toute autre valeur (absente, null, inconnue, `stopped`) est fail-closed — `src/domain/demo-controls.ts`, vérifié dans `tests/demo-controls.test.ts` (14 tests) ;
+- `occurredAt` et le `type` sont désormais validés au runtime dans `createPaperEvent` via `validatePaperEventInput` (issues `invalid-type` / `missing-date` / `invalid-date`, retour `PaperEvent | null`, sans exception ni génération de date) — `src/paper/paper-events.ts`, vérifié dans `tests/paper-events.test.ts` (23 tests) ;
+- référence complète : `docs/sprints/sprint-16-hardening.md`.
+
+**Sujet de gouvernance distinct (non traité par le Sprint 16) :**
+- `package.json` reste à `0.1.0` malgré les tags jusqu'à `v0.9.0` — décision humaine à planifier séparément, sans impact sur le durcissement.
 
 ---
 
