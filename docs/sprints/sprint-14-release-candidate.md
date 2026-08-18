@@ -293,19 +293,19 @@ Le RC présente le démonstrateur **exactement dans cet état** : rien de plus, 
 | Paper pipeline | plans, positions simulées, SL/TP, PnL, déterminisme | ✅ déjà couvert |
 | ML authority | hiérarchie kill-switch → … → ML, interdictions absolues | ✅ déjà couvert |
 | Absence de look-ahead | paper et ML | ✅ déjà couvert |
-| Reproductibilité | replay paper, ML déterministe, build | unité : ✅ renforcée au Sprint 18 ; pipeline : ✅ partiellement couverte ; build : ⏳ non vérifiée dans ce Sprint ; dépendances : ⏳ verrou local seulement, revue complète ouverte ; artefacts : ⏳ non vérifiée |
+| Reproductibilité | replay paper, ML déterministe, build | unité : ✅ renforcée au Sprint 18 ; pipeline : ✅ partiellement couverte ; build : ✅ vérifiée au Sprint 19 (byte-stable localement) ; dépendances : ✅ inventaire + politique formalisés (Sprint 19) ; artefacts : ✅ checksum stable localement (Sprint 19) |
 | Rollback | procédure documentée (§6) + rollback logique ML | ✅ documenté / rollback logique testé |
 | Build | `bun run build` statique reproductible | ✅ dernier contrôle vert |
 | Typecheck | `bun tsc -b --noEmit` | ✅ vert |
 | Lint | `bun run lint` | ✅ vert |
 
-**Statut de reproductibilité par axe (Sprint 18)** — référence : `docs/sprints/sprint-18-reproducibility.md` :
+**Statut de reproductibilité par axe (Sprint 18 → Sprint 19)** — références : `docs/sprints/sprint-18-reproducibility.md`, `docs/sprints/sprint-19-dependencies.md`, `docs/sprints/sprint-19-build-artifacts.md` :
 
 - **unité** : ✅ renforcée au Sprint 18 — tests de déterminisme « mêmes entrées → mêmes sorties » + immuabilité des entrées dans `tests/sentinel.test.ts`, `tests/selector.test.ts` et `tests/risk.test.ts` ;
 - **pipeline** : ✅ partiellement couverte — double exécution Sentinel → Selector → Risk → Paper → ML → authority gate dans `tests/pipeline-replay.test.ts` (chemin canonique et fixtures synthétiques) ;
-- **build** : ⏳ non vérifiée dans ce Sprint ;
-- **dépendances** : ⏳ verrou local seulement (`bun.lock` byte-identique), revue complète versions/vulnérabilités/licences ouverte ;
-- **artefacts** : ⏳ non vérifiée (aucun build/déploiement exécuté).
+- **build** : ✅ vérifiée au Sprint 19 — deux builds successifs de `bun run build`, `dist/` byte-identique ; limite : cross-environnement non testé ;
+- **dépendances** : ✅ inventaire + politique formalisés (Sprint 19) ; limite : licences/CVE non attestables localement (réseau requis) ;
+- **artefacts** : ✅ checksum SHA-256 stable localement (Sprint 19) ; limite : à recalculer à chaque changement de source, cross-environnement non testé.
 
 ---
 

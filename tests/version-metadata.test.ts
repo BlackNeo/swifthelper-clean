@@ -423,15 +423,15 @@ describe('checkVersionAlignment — fenêtre pré-tag documentée (pending-relea
 // ---------------------------------------------------------------------------
 
 describe('État réel du dépôt (lecture seule, sans réseau)', () => {
-  test('12. package.json réel : version 0.11.1 (clôture Sprint 18) et scripts structurellement stables', async () => {
+  test('12. package.json réel : version 0.11.2 (clôture Sprint 19) et scripts structurellement stables', async () => {
     const pkg = await readPackageJson()
-    expect(pkg.version).toBe('0.11.1')
+    expect(pkg.version).toBe('0.11.2')
     // Stabilité structurelle uniquement : les clés de scripts sont exactement
     // dev, build, preview, lint (le contenu des scripts n'est pas vérifié).
     expect(Object.keys(pkg.scripts ?? {}).sort()).toEqual(['build', 'dev', 'lint', 'preview'])
   })
 
-  test('13. refs locales : fenêtre de clôture déclarée (0.11.1 pré-tag) ; alignement strict après création de v0.11.1', async () => {
+  test('13. refs locales : fenêtre de clôture déclarée (0.11.2 pré-tag) ; alignement strict après création de v0.11.2', async () => {
     const pkg = await readPackageJson()
     const tags = await readLocalTagNames()
     const latest = latestReleaseTag(tags)
@@ -440,25 +440,25 @@ describe('État réel du dépôt (lecture seule, sans réseau)', () => {
       expect(latest.found).toBe(false)
       return
     }
-    // État réel : package 0.11.1, dernier tag v0.11.0 — fenêtre de clôture
-    // EXPLICITEMENT déclarée (tag annoté v0.11.1 créé au commit de clôture).
-    // La fenêtre est étroite : 0.11.1 est exactement le prochain patch de v0.11.0.
+    // État réel : package 0.11.2, dernier tag v0.11.1 — fenêtre de clôture
+    // EXPLICITEMENT déclarée (tag annoté v0.11.2 créé au commit de clôture).
+    // La fenêtre est étroite : 0.11.2 est exactement le prochain patch de v0.11.1.
     const result = checkVersionAlignment(pkg.version, tags, { closingWindow: true })
     if (latest.version === pkg.version) {
-      // v0.11.1 publié (ou autre état aligné) : alignement strict.
+      // v0.11.2 publié (ou autre état aligné) : alignement strict.
       expect(result.status).toBe('aligned')
       if (result.status === 'aligned') expect(result.version).toBe(pkg.version)
     } else {
       // Fenêtre pré-tag : pending-release accepté, jamais un échec.
       expect(result.status).toBe('pending-release')
       if (result.status === 'pending-release') {
-        expect(result.version).toBe('0.11.1')
+        expect(result.version).toBe('0.11.2')
         expect(result.latestTag).toBe(latest.tag)
-        expect(result.nextTag).toBe('v0.11.1')
+        expect(result.nextTag).toBe('v0.11.2')
         expect(result.message).toMatch(/temporaire/i)
       }
-      // Après ajout simulé de v0.11.1 aux refs => alignement strict vert.
-      const afterTag = checkVersionAlignment(pkg.version, [...tags, 'v0.11.1'])
+      // Après ajout simulé de v0.11.2 aux refs => alignement strict vert.
+      const afterTag = checkVersionAlignment(pkg.version, [...tags, 'v0.11.2'])
       expect(afterTag.status).toBe('aligned')
     }
   })

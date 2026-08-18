@@ -728,6 +728,27 @@ Aucun Go live ni trading réel : alignement purement métadonnée/documentaire e
 
 Aucun Go live ni trading réel : renforcement de reproductibilité locale et documentation uniquement ; la clôture Git et le tag restent soumis à une décision humaine explicite.
 
+### Sprint 19 — Dépendances et build reproductible (inventaire, politique, artefacts)
+
+**Statut :** Documentation et vérification locale, non exécutoire — référence `v0.11.1`/`57d4c17` ; **450 tests / 0 fail / 1 826 assertions — 20 fichiers** ; build déterministe et byte-stable localement ; `src/` et `bun.lock` intacts.
+
+**Portée**
+
+- `docs/sprints/sprint-19-dependencies.md` : inventaire des 8 dépendances directes (3 prod, 5 dev), classification des risques, politique formelle (`bun.lock` source de vérité, `bun install --frozen-lockfile`, aucune ajout/mise à jour/suppression sans accord), limites licences/CVE (non attestables localement) ;
+- `docs/sprints/sprint-19-build-artifacts.md` : deux builds successifs de `bun run build`, `dist/` byte-identique (`diff -r` vide), manifest SHA-256 stable ; structure `dist/` (4 fichiers), aucun sourcemap ; limites cross-environnement documentées ;
+- RC §11 actualisé : axes build et dépendances passés de ⏳ à ✅ (limites conservées).
+
+**Garde-fous maintenus**
+
+- aucune dépendance modifiée (`package.json` hors `version`, `bun.lock` byte-identique) ;
+- `executionAllowed: false` partout ; kill-switch, Risk Engine et veto souverains ; RBAC et ControlledDemo non assouplis ;
+- aucun réseau runtime, live, broker, ordre, scheduler, worker, notification/export ou ML décisionnel ;
+- `isolate/` hors périmètre absolu.
+
+**État**
+
+Aucun Go live ni trading réel : inventaire, politique et vérification de build documentaires uniquement ; la clôture Git et le tag restent soumis à une décision humaine explicite.
+
 ## 4. Garde-fous jusqu’à v1.0.0
 
 Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :
