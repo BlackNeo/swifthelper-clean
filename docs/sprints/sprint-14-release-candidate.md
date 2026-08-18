@@ -229,14 +229,24 @@ Le RC présente le démonstrateur **exactement dans cet état** : rien de plus, 
 - inventaire des variables d'environnement documenté (§5) ;
 - les 15 garde-fous obligatoires confirmés (tableau §10).
 
-### 9.2 Conditions encore ouvertes (⏳ — à valider avant tout Go final)
+### 9.2 Conditions restantes — statut consolidé (Sprints 17–20)
 
-- version cible `v0.9.0` (nommage du tag RC) ;
-- revue des dépendances (versions, vulnérabilités, licences) ;
-- version explicite des stratégies/constantes Sentinel/Selector ;
-- format d'audit consolidé (identifiant de corrélation snapshot → analyse → décision → ML → paper) ;
-- périmètre démo exact du RC (durée, fixtures présentées) ;
-- responsable formel de la décision Go/No-Go et trace écrite de la décision.
+| Condition | Statut | Résolution / référence |
+| --- | --- | --- |
+| Nommage de version | ✅ résolu | `v0.11.2` actuel (Sprint 19) ; prochaine release `v0.11.3` (patch) ou `v0.12.0` (minor) = décision humaine (§checklist) |
+| Revue des dépendances | ✅ résolu (inventaire + politique) | `docs/sprints/sprint-19-dependencies.md` ; ⏳ licences/CVE restent non attestées localement |
+| Version explicite des stratégies/constantes | ✅ documenté | voir ci-dessous |
+| Format d'audit consolidé | ✅ documenté | voir ci-dessous |
+| Périmètre démo exact du RC | ✅ documenté (périmètre) | durée et fixtures présentées = décision humaine hors code |
+| Responsable Go/No-Go + trace écrite | ⏳ décision humaine | trace = document « prêt pour release » (Phase 3) + commit/tag (Phase 4) |
+
+**Stratégies et constantes Sentinel/Selector** : les constantes et stratégies sont localisées dans `src/` — `src/sentinel/analyze.ts`, `src/sentinel/regime-detector.ts`, `src/sentinel/opportunity-classifier.ts`, `src/selector/engine.ts`, `src/selector/scoring.ts`, `src/selector/indicators.ts`, `src/selector/constants.ts`, `src/risk/constants.ts`. Toute modification de ces fichiers implique, selon la gouvernance Sprint 17, un nouveau tag annoté et un réalignement de `package.json.version` (vérifié par `tests/version-metadata.test.ts`).
+
+**Format d'audit consolidé** : la corrélation est `snapshot.id` → analyse (`MarketAnalysis.snapshotId`) → décision Selector → décision Risk → paper (plans/positions) → ML shadow → authority gate. Les identifiants paper sont déterministes (FNV-1a 32 bits, `deterministicId`/`deterministicPlanId` dans `src/paper/identifiers.ts`), sans aléa ni horloge, donc traçables et reproductibles. Le format est stable à état de source gelé et peut évoluer : chaque évolution est versionnée par un tag annoté.
+
+**Périmètre démo exact du RC** : la démo est strictement `synthetic` (symboles `DEMO-ALPHA/SYN`, `DEMO-BETA/SYN`, actifs `SYN-*`), `paper-trading` uniquement, `executionAllowed: false` partout, sans ordre réel, sans broker, sans réseau. La durée et les fixtures exactement présentées restent une décision humaine hors code.
+
+**Responsable Go/No-Go et trace écrite** : la décision de release est strictement humaine. Sa trace écrite est constituée (1) d'un document « prêt pour release » (Sprint 20, Phase 3) et (2) d'un commit + tag annoté de clôture (Sprint 20, Phase 4).
 
 ### 9.3 NO-GO permanent (🚫 — aucune déviation possible)
 
@@ -299,7 +309,7 @@ Le RC présente le démonstrateur **exactement dans cet état** : rien de plus, 
 | Typecheck | `bun tsc -b --noEmit` | ✅ vert |
 | Lint | `bun run lint` | ✅ vert |
 
-**Statut de reproductibilité par axe (Sprint 18 → Sprint 19)** — références : `docs/sprints/sprint-18-reproducibility.md`, `docs/sprints/sprint-19-dependencies.md`, `docs/sprints/sprint-19-build-artifacts.md` :
+**Statut de reproductibilité par axe (Sprint 18 → Sprint 19 — statut final Sprint 20)** — références : `docs/sprints/sprint-18-reproducibility.md`, `docs/sprints/sprint-19-dependencies.md`, `docs/sprints/sprint-19-build-artifacts.md` :
 
 - **unité** : ✅ renforcée au Sprint 18 — tests de déterminisme « mêmes entrées → mêmes sorties » + immuabilité des entrées dans `tests/sentinel.test.ts`, `tests/selector.test.ts` et `tests/risk.test.ts` ;
 - **pipeline** : ✅ partiellement couverte — double exécution Sentinel → Selector → Risk → Paper → ML → authority gate dans `tests/pipeline-replay.test.ts` (chemin canonique et fixtures synthétiques) ;

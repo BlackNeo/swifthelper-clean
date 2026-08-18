@@ -749,6 +749,28 @@ Aucun Go live ni trading réel : renforcement de reproductibilité locale et doc
 
 Aucun Go live ni trading réel : inventaire, politique et vérification de build documentaires uniquement ; la clôture Git et le tag restent soumis à une décision humaine explicite.
 
+### Sprint 20 — Consolidation du Release Candidate et préparation de clôture
+
+**Statut :** Documentation et consolidation locale, non exécutoire — référence `v0.11.2`/`f984d39` ; **450 tests / 0 fail / 1 826 assertions — 20 fichiers** ; RC consolidé (§9.2, §11), checklist de release et document « prêt pour release » produits ; `src/` et `bun.lock` intacts.
+
+**Portée**
+
+- `docs/sprints/sprint-14-release-candidate.md` : §9.2 consolidé (nommage de version ✅, dépendances ✅, stratégies/constantes ✅ documentées, format d'audit ✅ documenté, périmètre démo ✅, responsable Go/No-Go ⏳) ; §11 marqué « statut final » (unités ✅ S18, pipeline ✅ partiel, build ✅ S19, dépendances ✅ S19, artefacts ✅ S19) ;
+- `docs/sprints/sprint-20-release-checklist.md` : checklist interne A–F (prérequis techniques, garde-fous, documentation, limites, décision de version, trace Go/No-Go) ;
+- `docs/sprints/sprint-20-release-readiness.md` : document « prêt pour release » (statut global, axes RC, garde-fous, limites, prérequis, manques, notes de version en ébauche) ;
+- décision de version (`v0.11.3` patch vs `v0.12.0` minor) **à acter en Phase 4** par décision humaine.
+
+**Garde-fous maintenus**
+
+- aucun changement sous `src/` ; `bun.lock` byte-identique ; `package.json` inchangé dans cette phase ;
+- `executionAllowed: false` partout ; kill-switch, Risk Engine et veto souverains ; RBAC et ControlledDemo non assouplis ;
+- aucun réseau runtime, live, broker, ordre, scheduler, worker, notification/export ou ML décisionnel ;
+- `isolate/` hors périmètre absolu.
+
+**État**
+
+Aucun Go live ni trading réel : consolidation documentaire et préparation de clôture uniquement ; le choix de version, le commit, le tag et le push restent soumis à une décision humaine explicite en Phase 4.
+
 ## 4. Garde-fous jusqu’à v1.0.0
 
 Jusqu’à la version `v1.0.0` incluse, les garde-fous suivants sont permanents :
