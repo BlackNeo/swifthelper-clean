@@ -44,6 +44,15 @@ const SOURCE_FILES = collectSourceFiles(SRC_ROOT).sort()
 // protection est vérifié positivement plus bas.
 const SECRET_VALIDATOR_FILES = new Set(['src/ml/feature-validation.ts'])
 
+// Exemption réseau contrôlée et documentée (v1.0.0 — Phase 10 bis) :
+// `src/lib/api-public.ts` et `src/lib/api-private.ts` sont autorisés à
+// contenir des appels `fetch` et des URLs de fournisseurs publics (Binance,
+// CoinGecko, Alpha Vantage) pour l'activation explicite des données live.
+// L'exemption est LIMITÉE au scan réseau : les scans secrets, SDK broker,
+// primitives d'ordre et automation continuent de s'appliquer à ces fichiers.
+// Tout le reste de `src/` reste soumis à l'interdiction réseau intégrale.
+const API_LIVE_FILES = new Set(['src/lib/api-public.ts', 'src/lib/api-private.ts'])
+
 type Violation = { file: string; line: number; pattern: string }
 
 function scan(
@@ -130,8 +139,8 @@ const NETWORK_PATTERNS: readonly RegExp[] = [
 ]
 
 describe('Scan réseau', () => {
-  test('aucun appel réseau, URL ou import réseau dans src/', () => {
-    const violations = scan(NETWORK_PATTERNS)
+  test('aucun appel réseau, URL ou import réseau dans src/ (hors fichiers API exemptés)', () => {
+    const violations = scan(NETWORK_PATTERNS, API_LIVE_FILES)
     expect(violations, formatViolations(violations)).toEqual([])
   })
 })
