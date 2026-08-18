@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { controlledDemo } from './data/demo-controls'
 import { demoGroups, demoMemberships, demoSessions } from './data/demo-groups'
 import { demoObservationRecords } from './data/demo-observations'
@@ -21,6 +21,28 @@ import type { ProviderId } from './providers/types'
 import { canAccess } from './lib/access-control'
 import { analyzeObservations } from './lib/observation-analysis'
 import { backendStatus } from './lib/supabase'
+import LoginPage from './pages/LoginPage'
+import GodModeDashboard from './pages/GodModeDashboard'
+import AdminDashboard from './pages/AdminDashboard'
+import TraderDashboard from './pages/TraderDashboard'
+import ViewerDashboard from './pages/ViewerDashboard'
+import SuperAdminDashboard from './pages/SuperAdminDashboard'
+import ProDashboard from './pages/ProDashboard'
+import StrategiesPage from './pages/StrategiesPage'
+import ModesPage from './pages/ModesPage'
+import { AppLink } from './components/AppLink'
+import { useAuth } from './hooks/useAuth'
+import { usePath } from './hooks/usePath'
+import { navigate } from './router'
+import type { AuthSession } from './lib/auth'
+import type { UserRole } from './lib/users'
+import LandingPage from './pages/LandingPage'
+import AuditPage from './pages/AuditPage'
+import LegalPage from './pages/LegalPage'
+import TermsPage from './pages/TermsPage'
+import PrivacyPage from './pages/PrivacyPage'
+import ContactPage from './pages/ContactPage'
+import { CookieBanner } from './components/CookieBanner'
 
 const statusCopy = {
   not_configured: {
@@ -89,7 +111,18 @@ function permissionsFor(membership: GroupMembership) {
   )
 }
 
-function App() {
+function DashboardForRole({ role }: { role: UserRole }) {
+  if (role === 'god_mode') return <GodModeDashboard />
+  if (role === 'super_admin') return <SuperAdminDashboard />
+  if (role === 'admin') return <AdminDashboard />
+  if (role === 'pro') return <ProDashboard />
+  if (role === 'trader') return <TraderDashboard />
+  return <ViewerDashboard />
+}
+
+function AuthenticatedShell({ session, logout }: { session: AuthSession; logout: () => void }) {
+  const path = usePath()
+  const sub = path.startsWith('/dashboard') ? path.slice('/dashboard'.length) || '/' : '/'
   const currentStatus = statusCopy[backendStatus]
   const [demoRunning, setDemoRunning] = useState(true)
   const [providerRegistry, setProviderRegistry] = useState(initialProviderRegistry)
@@ -118,6 +151,41 @@ function App() {
 
   return (
     <main className="shell">
+      <header className="auth-bar">
+        <div className="auth-identity">
+          <span className="label">Session</span>
+          <strong>{session.identifier}</strong>
+          <span className="role">{session.role}</span>
+        </div>
+        <button className="auth-logout" type="button" onClick={logout}>
+          Déconnexion
+        </button>
+      </header>
+      <nav className="shell-nav" aria-label="Navigation du tableau de bord">
+        <AppLink to="/dashboard" className={sub === '/' ? 'active' : ''}>
+          Tableau de bord
+        </AppLink>
+        {(session.role === 'god_mode' || session.role === 'pro') && (
+          <AppLink to="/dashboard/strategies" className={sub === '/strategies' ? 'active' : ''}>
+            Stratégies
+          </AppLink>
+        )}
+        {(session.role === 'god_mode' ||
+          session.role === 'super_admin' ||
+          session.role === 'admin' ||
+          session.role === 'pro') && (
+          <AppLink to="/dashboard/modes" className={sub === '/modes' ? 'active' : ''}>
+            Modes
+          </AppLink>
+        )}
+      </nav>
+      {sub === '/strategies' ? (
+        <StrategiesPage role={session.role} />
+      ) : sub === '/modes' ? (
+        <ModesPage role={session.role} />
+      ) : (
+        <DashboardForRole role={session.role} />
+      )}
       <section className="hero">
         <p className="eyebrow">SWIFTHELPER / CLEAN FOUNDATION</p>
         <h1>Une base simple, stable et lisible.</h1>
@@ -514,6 +582,62 @@ function App() {
         l’observation, le portefeuille, le démonstrateur et les providers candidats restent préparatoires et ne constituent pas une sécurité backend de production.
       </p>
     </main>
+  )
+}
+
+function Redirect({ to }: { to: string }) {
+  useEffect(() => {
+    navigate(to)
+  }, [to])
+
+  return null
+}
+
+function App() {
+  const { session, logout } = useAuth()
+  const path = usePath()
+
+  if (path === '/login') {
+    return session ? (
+      <Redirect to="/dashboard" />
+    ) : (
+      <>
+        <LoginPage />
+        <CookieBanner />
+      </>
+    )
+  }
+
+  if (path.startsWith('/dashboard')) {
+    return session ? <AuthenticatedShell session={session} logout={logout} /> : <LoginPage />
+  }
+
+  let page: ReactNode
+  switch (path) {
+    case '/audit':
+      page = <AuditPage />
+      break
+    case '/legal':
+      page = <LegalPage />
+      break
+    case '/terms':
+      page = <TermsPage />
+      break
+    case '/privacy':
+      page = <PrivacyPage />
+      break
+    case '/contact':
+      page = <ContactPage />
+      break
+    default:
+      page = <LandingPage />
+  }
+
+  return (
+    <>
+      <CookieBanner />
+      {page}
+    </>
   )
 }
 

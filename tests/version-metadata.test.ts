@@ -16,6 +16,8 @@
 // clôture n'est pas créé, `package.json.version` peut être exactement la
 // PROCHAINE version patch/minor après le dernier tag local — état temporaire
 // déclaré explicitement via `{ closingWindow: true }` (status 'pending-release').
+// Exception v1.0.0 (release initiale majeure) : le passage 0.x → 1.0.0 est la
+// seule transition de major admise dans cette fenêtre (voir `isNextRelease`).
 // Toute divergence arbitraire reste fail-closed ; après création du tag, seul
 // l'alignement strict est accepté.
 
@@ -105,11 +107,18 @@ function latestReleaseTag(tagNames: readonly unknown[]): LatestReleaseTag {
 
 // Fenêtre de clôture (étroite) : la version package doit être EXACTEMENT le
 // prochain patch ou le prochain minor du dernier tag de release — jamais un
-// saut de major, jamais une version plus éloignée, jamais une version antérieure.
+// saut de major arbitraire, jamais une version plus éloignée, jamais une
+// version antérieure.
+//
+// Exception UNIQUE et documentée (release v1.0.0, Sprint v1.0.0) : le passage
+// 0.x.y → 1.0.0 (release initiale majeure, sortie de la série 0.x) est accepté
+// comme prochaine version ; tout autre saut de major reste rejeté.
 function isNextRelease(version: string, latest: SemVer): boolean {
   const parsed = parseSemVer(version)
   if (!parsed.ok) return false
   const { major, minor, patch } = parsed.value
+  // Release initiale documentée : 0.x.y → 1.0.0.
+  if (latest.major === 0 && major === 1 && minor === 0 && patch === 0) return true
   if (major !== latest.major) return false
   if (minor === latest.minor) return patch === latest.patch + 1 // prochain patch
   if (minor === latest.minor + 1) return patch === 0 // prochain minor
@@ -374,7 +383,8 @@ describe('isNextRelease — prochaine version patch/minor uniquement', () => {
     expect(isNextRelease('0.10.0', latest)).toBe(false) // même version (aligné, pas pending)
     expect(isNextRelease('0.10.2', latest)).toBe(false) // saut de patch
     expect(isNextRelease('0.12.0', latest)).toBe(false) // saut de minor
-    expect(isNextRelease('1.0.0', latest)).toBe(false) // bump major interdit
+    expect(isNextRelease('1.0.0', latest)).toBe(true) // release initiale 0.x → 1.0.0 documentée
+    expect(isNextRelease('2.0.0', latest)).toBe(false) // autre saut de major interdit
     expect(isNextRelease('0.9.0', latest)).toBe(false) // version antérieure
     expect(isNextRelease('0.10.1-beta', latest)).toBe(false) // non SemVer strict
   })
@@ -397,7 +407,9 @@ describe('checkVersionAlignment — fenêtre pré-tag documentée (pending-relea
   test('divergence arbitraire => fail-closed, même avec fenêtre déclarée', () => {
     expect(checkVersionAlignment('0.9.0', ['v0.10.0'], { closingWindow: true }).status).toBe('mismatch')
     expect(checkVersionAlignment('0.12.0', ['v0.10.0'], { closingWindow: true }).status).toBe('mismatch')
-    expect(checkVersionAlignment('1.0.0', ['v0.10.0'], { closingWindow: true }).status).toBe('mismatch')
+    // 1.0.0 depuis 0.10.0 = release initiale documentée (acceptée) ; 2.0.0 reste un saut arbitraire.
+    expect(checkVersionAlignment('1.0.0', ['v0.10.0'], { closingWindow: true }).status).toBe('pending-release')
+    expect(checkVersionAlignment('2.0.0', ['v0.10.0'], { closingWindow: true }).status).toBe('mismatch')
   })
 
   test('sans fenêtre déclarée, la règle stricte reste fail-closed', () => {
@@ -423,15 +435,15 @@ describe('checkVersionAlignment — fenêtre pré-tag documentée (pending-relea
 // ---------------------------------------------------------------------------
 
 describe('État réel du dépôt (lecture seule, sans réseau)', () => {
-  test('12. package.json réel : version 0.11.3 (clôture Sprint 20) et scripts structurellement stables', async () => {
+  test('12. package.json réel : version 1.0.0 (release v1.0.0) et scripts structurellement stables', async () => {
     const pkg = await readPackageJson()
-    expect(pkg.version).toBe('0.11.3')
+    expect(pkg.version).toBe('1.0.0')
     // Stabilité structurelle uniquement : les clés de scripts sont exactement
     // dev, build, preview, lint (le contenu des scripts n'est pas vérifié).
     expect(Object.keys(pkg.scripts ?? {}).sort()).toEqual(['build', 'dev', 'lint', 'preview'])
   })
 
-  test('13. refs locales : fenêtre de clôture déclarée (0.11.3 pré-tag) ; alignement strict après création de v0.11.3', async () => {
+  test('13. refs locales : fenêtre de clôture déclarée (1.0.0 pré-tag) ; alignement strict après création de v1.0.0', async () => {
     const pkg = await readPackageJson()
     const tags = await readLocalTagNames()
     const latest = latestReleaseTag(tags)
@@ -440,25 +452,26 @@ describe('État réel du dépôt (lecture seule, sans réseau)', () => {
       expect(latest.found).toBe(false)
       return
     }
-    // État réel : package 0.11.3, dernier tag v0.11.2 — fenêtre de clôture
-    // EXPLICITEMENT déclarée (tag annoté v0.11.3 créé au commit de clôture).
-    // La fenêtre est étroite : 0.11.3 est exactement le prochain patch de v0.11.2.
+    // État réel : package 1.0.0, dernier tag v0.11.3 — fenêtre de clôture
+    // EXPLICITEMENT déclarée (tag annoté v1.0.0 créé au commit de clôture).
+    // La fenêtre est étroite : 1.0.0 est la release initiale majeure documentée
+    // (0.x → 1.0.0), unique exception de saut de major admise.
     const result = checkVersionAlignment(pkg.version, tags, { closingWindow: true })
     if (latest.version === pkg.version) {
-      // v0.11.3 publié (ou autre état aligné) : alignement strict.
+      // v1.0.0 publié (ou autre état aligné) : alignement strict.
       expect(result.status).toBe('aligned')
       if (result.status === 'aligned') expect(result.version).toBe(pkg.version)
     } else {
       // Fenêtre pré-tag : pending-release accepté, jamais un échec.
       expect(result.status).toBe('pending-release')
       if (result.status === 'pending-release') {
-        expect(result.version).toBe('0.11.3')
+        expect(result.version).toBe('1.0.0')
         expect(result.latestTag).toBe(latest.tag)
-        expect(result.nextTag).toBe('v0.11.3')
+        expect(result.nextTag).toBe('v1.0.0')
         expect(result.message).toMatch(/temporaire/i)
       }
-      // Après ajout simulé de v0.11.3 aux refs => alignement strict vert.
-      const afterTag = checkVersionAlignment(pkg.version, [...tags, 'v0.11.3'])
+      // Après ajout simulé de v1.0.0 aux refs => alignement strict vert.
+      const afterTag = checkVersionAlignment(pkg.version, [...tags, 'v1.0.0'])
       expect(afterTag.status).toBe('aligned')
     }
   })

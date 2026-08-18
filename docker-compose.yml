@@ -1,0 +1,32 @@
+# docker-compose.yml — SwiftHelper-clean, v1.0.0 (Phase 3, bornée).
+#
+# Un seul service : l'application web statique (build du Dockerfile).
+# Aucune base de données locale : Supabase est optionnel et externe
+# (variables VITE_SUPABASE_* résolues au build). Aucun broker, aucun
+# worker, aucun scheduler, aucun live.
+#
+# Usage :
+#   cp .env.example .env   (valeurs fournies par l'exploitant, jamais commitées)
+#   docker compose up -d --build
+#
+# Les variables sont injectées depuis le fichier .env (noms uniquement ;
+# aucune valeur n'est codée ici).
+
+services:
+  app:
+    build: .
+    image: swifthelper-clean:1.0.0
+    container_name: swifthelper-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-4173}:4173"
+    env_file:
+      - .env
+    # Aucune base de données requise localement : Supabase reste externe et
+    # optionnel. Un service « db » serait trompeur dans ce périmètre.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:4173/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
