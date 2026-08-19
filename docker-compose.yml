@@ -1,16 +1,18 @@
-# docker-compose.yml — SwiftHelper-clean, v1.0.0 (Phase 3, bornée).
+# docker-compose.yml — SwiftHelper-clean, v1.0.0 (correctif production).
 #
-# Un seul service : l'application web statique (build du Dockerfile).
-# Aucune base de données locale : Supabase est optionnel et externe
-# (variables VITE_SUPABASE_* résolues au build). Aucun broker, aucun
-# worker, aucun scheduler, aucun live.
+# Un seul service : l'application web statique (build du Dockerfile) servie par
+# le serveur de production natif Bun (server.ts). Aucune base de données
+# locale : Supabase est optionnel et externe (variables VITE_SUPABASE_*
+# résolues au build). Aucun broker, aucun worker, aucun scheduler, aucun live.
+# Le conteneur n'exécute ni `bun run preview` ni `bun run dev`.
 #
 # Usage :
 #   cp .env.example .env   (valeurs fournies par l'exploitant, jamais commitées)
 #   docker compose up -d --build
 #
-# Les variables sont injectées depuis le fichier .env (noms uniquement ;
-# aucune valeur n'est codée ici).
+# Ports : le conteneur écoute sur PORT (fixé à 4173, cohérent avec EXPOSE et le
+# healthcheck) ; l'hôte expose ${APP_PORT:-4173}. Les variables sont injectées
+# depuis le fichier .env (noms uniquement ; aucune valeur n'est codée ici).
 
 services:
   app:
@@ -20,6 +22,9 @@ services:
     restart: unless-stopped
     ports:
       - "${APP_PORT:-4173}:4173"
+    environment:
+      # Port d'écoute du serveur dans le conteneur (server.ts, défaut 4173).
+      PORT: "4173"
     env_file:
       - .env
     # Aucune base de données requise localement : Supabase reste externe et
