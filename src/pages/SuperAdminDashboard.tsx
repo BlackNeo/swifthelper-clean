@@ -1,5 +1,6 @@
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
 import { MetricsPanel } from '../components/MetricsPanel'
-import { PublicConstantsPanel } from '../components/PublicConstantsPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 import { userRoles, users } from '../lib/users'
 
 export default function SuperAdminDashboard() {
@@ -17,7 +18,8 @@ export default function SuperAdminDashboard() {
         sur les comptes clients.
       </p>
       <MetricsPanel />
-      <PublicConstantsPanel />
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
       <div className="gonogo-list" aria-label="Utilisateurs">
         {users.map((user) => (
           <div className="gonogo-row" key={user.identifier}>

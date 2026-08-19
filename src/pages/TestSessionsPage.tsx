@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 import { TestSessionControls } from '../components/TestSessionControls'
 import { TestSessionDetail } from '../components/TestSessionDetail'
 import { TestSessionList } from '../components/TestSessionList'
@@ -74,6 +76,9 @@ export default function TestSessionsPage({ role }: { role: UserRole }) {
           </button>
         </div>
       </section>
+
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
 
       {lastError && <p className="dashboard-note">Action refusée : {lastError}</p>}
 

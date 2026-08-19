@@ -1,5 +1,6 @@
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
 import { MetricsPanel } from '../components/MetricsPanel'
-import { PublicConstantsPanel } from '../components/PublicConstantsPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 
 export default function ViewerDashboard() {
   return (
@@ -15,7 +16,8 @@ export default function ViewerDashboard() {
         Vue minimale : performance globale uniquement, valeur masquée. Aucune donnée interne exposée.
       </p>
       <MetricsPanel />
-      <PublicConstantsPanel />
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
     </section>
   )
 }

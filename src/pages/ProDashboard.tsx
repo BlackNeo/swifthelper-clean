@@ -1,5 +1,6 @@
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
 import { MetricsPanel } from '../components/MetricsPanel'
-import { PublicConstantsPanel } from '../components/PublicConstantsPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 import { MACHINE_MAX_ORDERS, MACHINE_SELECTED_PAIRS, machinePairs } from '../lib/machine'
 
 export default function ProDashboard() {
@@ -17,7 +18,8 @@ export default function ProDashboard() {
         automatique. Aucune exécution : aucun ordre n'est passé.
       </p>
       <MetricsPanel />
-      <PublicConstantsPanel />
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
       <div className="gonogo-list" aria-label="Paires sélectionnées">
         {machinePairs.map((pair) => (
           <div className="gonogo-row" key={pair}>

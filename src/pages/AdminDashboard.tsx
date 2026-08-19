@@ -1,5 +1,6 @@
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
 import { MetricsPanel } from '../components/MetricsPanel'
-import { PublicConstantsPanel } from '../components/PublicConstantsPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 
 const goNoGoParams = [
   { label: 'Kill-switch', status: 'actif' },
@@ -30,7 +31,8 @@ export default function AdminDashboard() {
           </div>
         ))}
       </div>
-      <PublicConstantsPanel />
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
       <p className="dashboard-note">
         Aucune décision exécutoire : <code>executionAllowed</code> reste <code>false</code>.
       </p>

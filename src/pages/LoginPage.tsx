@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { MAX_ATTEMPTS_PER_WINDOW, RATE_LIMIT_WINDOW_MS } from '../lib/auth'
+import { isValidPin, MAX_ATTEMPTS_PER_WINDOW, RATE_LIMIT_WINDOW_MS, sanitizePinInput } from '../lib/auth'
 import { AppLink } from '../components/AppLink'
 import { navigate } from '../router'
-
-const PIN_PATTERN = /^\d{8}$/
 
 const errorLabels: Record<string, string> = {
   invalid_pin: 'PIN code incorrect.',
@@ -23,8 +21,8 @@ export default function LoginPage() {
     event.preventDefault()
     setError(null)
 
-    if (!PIN_PATTERN.test(pin)) {
-      setError('Le PIN doit contenir exactement 8 chiffres.')
+    if (!isValidPin(pin)) {
+      setError('Le PIN doit contenir exactement 8 chiffres — aucune lettre ni caractère spécial.')
       return
     }
 
@@ -67,7 +65,7 @@ export default function LoginPage() {
               pattern="[0-9]{8}"
               maxLength={8}
               value={pin}
-              onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))}
+              onChange={(event) => setPin(sanitizePinInput(event.target.value))}
               placeholder="••••••••"
             />
           </label>

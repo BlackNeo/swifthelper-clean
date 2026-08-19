@@ -7,6 +7,8 @@ export default function LandingPage() {
       <header className="landing-nav">
         <span className="eyebrow">Swift Helper</span>
         <nav>
+          <AppLink to="/top-30-pairs">30 paires</AppLink>
+          <AppLink to="/strategy-crypto-pairs">Paires stratégies</AppLink>
           <AppLink to="/login">Se connecter</AppLink>
           <AppLink to="/audit">Audit & sécurité</AppLink>
         </nav>

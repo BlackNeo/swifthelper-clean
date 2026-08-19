@@ -1,6 +1,7 @@
 import { MetricsPanel } from '../components/MetricsPanel'
 import { RoleGuard } from '../components/RoleGuard'
-import { PublicConstantsPanel } from '../components/PublicConstantsPanel'
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 import { PrivateApiPanel } from '../components/PrivateApiPanel'
 import { calibrationSuggestions } from '../lib/calibration'
 
@@ -44,7 +45,8 @@ export default function GodModeDashboard() {
           </p>
         </div>
       </RoleGuard>
-      <PublicConstantsPanel />
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
       <PrivateApiPanel />
       <div className="strategy-core">
         <span className="label">Calibrage machine</span>

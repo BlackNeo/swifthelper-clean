@@ -314,3 +314,74 @@ h1 { max-width: 720px; margin: 18px 0; font-size: clamp(2.8rem, 8vw, 6.5rem); li
   .trade-row { display: block; }
   .trade-sltp { margin-top: 12px; }
 }
+/* Constantes live (v1.0.0 — Phase 12) */
+.live-panel { margin-top: 32px; padding: 24px; border: 1px solid #26344d; border-radius: 20px; background: linear-gradient(145deg, #0d1727, #0a111e); }
+.live-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.live-panel-heading h3 { margin: 8px 0 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+.live-refresh { border: 1px solid #62e6b4; border-radius: 9px; padding: 8px 12px; color: #07130f; background: #62e6b4; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.live-refresh:disabled { border-color: #46516a; color: #8290a6; background: #1b2639; cursor: not-allowed; }
+.live-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.live-card { padding: 18px; border: 1px solid #1b2639; border-radius: 16px; background: #0a111e; }
+.live-card strong.live-value { display: block; margin-top: 10px; font-size: 1.9rem; letter-spacing: -0.03em; color: #e8eef7; }
+.live-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.live-card-meta small { color: #718097; font-size: 0.78rem; }
+.live-status { border-radius: 999px; padding: 4px 8px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.live-status-ok, .live-status-demo { color: #8af0c8; background: #15382f; }
+.live-status-error { color: #ffb0b0; background: #41262d; }
+.live-status-skip, .live-status-loading { color: #ffd28a; background: #3d2e18; }
+.live-card.live-error { border-color: #41262d; }
+.live-card.live-skip, .live-card.live-loading { border-color: #3d2e18; }
+.live-card-metrics { grid-column: 1 / -1; }
+.live-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.live-metric { padding: 14px; border: 1px solid #1b2639; border-radius: 12px; background: #0d1422; }
+.live-metric strong.live-value { font-size: 1.25rem; }
+.live-note { margin: 14px 0 0; color: #718097; font-size: 0.82rem; line-height: 1.5; }
+.live-note.warning { color: #ffd28a; }
+@media (max-width: 760px) {
+  .live-panel-heading { display: block; }
+  .live-refresh { margin-top: 14px; }
+  .live-grid { grid-template-columns: 1fr; }
+  .live-metrics-grid { grid-template-columns: 1fr; }
+}
+/* Pages des 30 paires et paires stratégies/crypto (v1.0.0 — Phase 13) */
+.top30-section { margin-top: 56px; }
+.top30-highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.top30-card { padding: 18px; border: 1px solid #1b2639; border-radius: 16px; background: linear-gradient(145deg, #0e1727, #0a101c); }
+.top30-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.top30-card-heading strong { font-size: 1.2rem; }
+.top30-card p { margin: 10px 0 0; color: #8e9bb0; font-size: 0.86rem; }
+.top30-card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.top30-card-meta span, .scp-card-meta span { border-radius: 999px; padding: 4px 9px; color: #9ba8bd; background: #192436; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.top30-card-price { margin-top: 14px; padding-top: 12px; border-top: 1px solid #1b2639; }
+.top30-card-price small { display: block; color: #718097; font-size: 0.72rem; }
+.top30-card-price strong { display: block; margin-top: 6px; font-size: 1.35rem; letter-spacing: -0.02em; color: #8af0c8; }
+.top30-table-wrap { margin-top: 20px; overflow-x: auto; }
+.top30-table, .scp-table { width: 100%; }
+.scp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+.scp-card { padding: 16px; border: 1px solid #1b2639; border-radius: 16px; background: linear-gradient(145deg, #0e1727, #0a101c); }
+.scp-card-heading { display: flex; flex-direction: column; gap: 6px; }
+.scp-card-heading strong { font-size: 1.05rem; }
+.scp-card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* Encart des ordres en cours (v1.0.0 — Phase 13) */
+.active-orders-panel { margin-top: 32px; padding: 24px; border: 1px solid #26344d; border-radius: 20px; background: linear-gradient(145deg, #0d1727, #0a111e); }
+.active-orders-list { display: grid; gap: 10px; margin-top: 16px; }
+.active-order-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; padding: 14px 16px; border: 1px solid #1b2639; border-radius: 12px; background: #0a111e; }
+.active-order-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.active-order-main strong { font-size: 1.02rem; }
+.active-order-main small { color: #718097; font-size: 0.78rem; }
+.order-status { border-radius: 999px; padding: 4px 9px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.order-status-open { color: #8af0c8; background: #15382f; }
+.order-status-pending { color: #ffd28a; background: #3d2e18; }
+.order-status-closed { color: #9ba8bd; background: #192436; }
+.active-order-prices { display: grid; gap: 3px; color: #8e9bb0; font-size: 0.78rem; text-align: right; }
+.active-order-pnl { font-weight: 800; color: #8af0c8; }
+.mode-button.active { outline: 2px solid #62e6b4; }
+@media (max-width: 960px) {
+  .scp-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .top30-highlights { grid-template-columns: 1fr; }
+  .scp-grid { grid-template-columns: 1fr; }
+  .active-order-row { grid-template-columns: 1fr; }
+  .active-order-prices { text-align: left; }
+}

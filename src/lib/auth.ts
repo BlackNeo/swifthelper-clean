@@ -30,6 +30,25 @@ export type LoginResult =
 export const MAX_ATTEMPTS_PER_WINDOW = 5
 export const RATE_LIMIT_WINDOW_MS = 60_000
 
+// ---------------------------------------------------------------------------
+// Champ de connexion « number only » (v1.0.0 — Phase 14)
+// ---------------------------------------------------------------------------
+
+// Le PIN d'authentification est exactement 8 chiffres : aucune lettre, aucun
+// caractère spécial. Regex unique, partagée entre la validation UI et la
+// validation côté logique (source de vérité unique).
+export const PIN_PATTERN = /^\d{8}$/
+
+export function isValidPin(pin: string): boolean {
+  return PIN_PATTERN.test(pin)
+}
+
+// Nettoyage « number only » : ne conserve que les chiffres, au plus 8. Utilisé
+// par le champ de connexion (frappe, collage) ; pure et déterministe.
+export function sanitizePinInput(raw: string): string {
+  return raw.replace(/\D/g, '').slice(0, 8)
+}
+
 export async function hashPin(pin: string): Promise<string> {
   const input = `${AUTH_PIN_SALT}:${pin}`
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input))
@@ -53,6 +72,12 @@ export function createAuthStore(): AuthStore {
     const user = findUser(identifier)
     if (!user) {
       return { ok: false, error: 'unknown_user' }
+    }
+
+    // Validation côté logique (fail-closed) : un PIN malformé (pas exactement
+    // 8 chiffres) est refusé sans aucune comparaison de hachage.
+    if (!isValidPin(pin)) {
+      return { ok: false, error: 'invalid_pin' }
     }
 
     const recent = (attempts.get(identifier) ?? []).filter(

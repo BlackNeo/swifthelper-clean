@@ -4,7 +4,11 @@ import { ModeIndicator } from '../components/ModeIndicator'
 import { PerformancePanel } from '../components/PerformancePanel'
 import { StrategiesPanel } from '../components/StrategiesPanel'
 import { TradesPanel } from '../components/TradesPanel'
-import { createRealtimeSnapshot, type RealtimeSnapshot } from '../lib/realtime'
+import {
+  createDemoRealtimeSnapshot,
+  createRealtimeSnapshot,
+  type RealtimeSnapshot,
+} from '../lib/realtime'
 import {
   canStartFullControl,
   canSwitchMode,
@@ -20,12 +24,19 @@ export default function RealtimeDashboard({ role }: { role: UserRole }) {
   // persistance). Le mode par défaut est « conseil » (aucun ordre).
   const [state, setState] = useState(() => createEngineState())
   const [lastError, setLastError] = useState<string | null>(null)
+  // Source des données : « machine » (contrat, aucune donnée réelle) ou
+  // « démo » (fixtures synthétiques marquées DEMO-ALPHA/SYN). Injection des
+  // données de test/démo (v1.0.0 — Phase 13) : aucun timer, aucun réseau.
+  const [view, setView] = useState<'machine' | 'demo'>('machine')
 
-  const snapshot: RealtimeSnapshot = createRealtimeSnapshot({
-    role,
-    mode: state.mode,
-    dataKind: 'contract',
-  })
+  const snapshot: RealtimeSnapshot =
+    view === 'demo'
+      ? createDemoRealtimeSnapshot(role, state.mode)
+      : createRealtimeSnapshot({
+          role,
+          mode: state.mode,
+          dataKind: 'contract',
+        })
 
   const canSwitch = canSwitchMode(role)
   const canControl = canStartFullControl(role)
@@ -46,6 +57,22 @@ export default function RealtimeDashboard({ role }: { role: UserRole }) {
 
   return (
     <>
+      <div className="mode-actions" aria-label="Source des données de la vue temps réel">
+        <button
+          className={`mode-button${view === 'machine' ? ' active' : ''}`}
+          type="button"
+          onClick={() => setView('machine')}
+        >
+          Vue machine (contrat)
+        </button>
+        <button
+          className={`mode-button${view === 'demo' ? ' active' : ''}`}
+          type="button"
+          onClick={() => setView('demo')}
+        >
+          Vue démo (mocks)
+        </button>
+      </div>
       <ModeIndicator snapshot={snapshot} />
       <div className="mode-actions" aria-label="Contrôles de mode de la vue temps réel">
         <button

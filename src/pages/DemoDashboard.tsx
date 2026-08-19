@@ -1,15 +1,17 @@
-import { ActiveAssetsPanel } from '../components/ActiveAssetsPanel'
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
 import { AppLink } from '../components/AppLink'
-import { ModeIndicator } from '../components/ModeIndicator'
-import { PerformancePanel } from '../components/PerformancePanel'
-import { StrategiesPanel } from '../components/StrategiesPanel'
-import { TradesPanel } from '../components/TradesPanel'
-import { createDemoRealtimeSnapshot } from '../lib/realtime'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
+import { DemoAssetsPanel } from '../components/DemoAssetsPanel'
+import { DemoModeIndicator } from '../components/DemoModeIndicator'
+import { DemoPerformancePanel } from '../components/DemoPerformancePanel'
+import { DemoStrategiesPanel } from '../components/DemoStrategiesPanel'
+import { DemoTradesPanel } from '../components/DemoTradesPanel'
+import { createDemoSnapshot } from '../lib/demo'
 
-// Démo publique : reprend le Dashboard temps réel avec des données de démo
-// (fixtures synthétiques DEMO-ALPHA/SYN). Niveau « pro » : visuel complet,
-// hors détail réservé à God Mode. Aucune valeur réelle, aucun ordre.
-const demoSnapshot = createDemoRealtimeSnapshot('pro')
+// Démo publique : Dashboard de démo avec données mocks (fixtures synthétiques
+// DEMO-ALPHA/SYN). Mode « conseil » par défaut. Aucune valeur réelle, aucun
+// ordre, aucune exécution.
+const demoSnapshot = createDemoSnapshot('advice')
 
 export default function DemoDashboard() {
   return (
@@ -25,15 +27,17 @@ export default function DemoDashboard() {
         </nav>
       </header>
       <p className="dashboard-note">
-        Démonstration visuelle du Dashboard de la machine — données synthétiques marquées
+        Démonstration visuelle du Dashboard de la machine — données mocks marquées
         (source : DEMO-ALPHA/SYN). Aucune valeur affichée ne représente un solde, un résultat
         ou un ordre réel.
       </p>
-      <ModeIndicator snapshot={demoSnapshot} />
-      <ActiveAssetsPanel snapshot={demoSnapshot} />
-      <StrategiesPanel snapshot={demoSnapshot} />
-      <TradesPanel snapshot={demoSnapshot} />
-      <PerformancePanel performance={demoSnapshot.performance} />
+      <DemoModeIndicator snapshot={demoSnapshot} />
+      <LiveConstantsPanel demo />
+      <ActiveOrdersPanel />
+      <DemoAssetsPanel snapshot={demoSnapshot} />
+      <DemoStrategiesPanel snapshot={demoSnapshot} />
+      <DemoTradesPanel snapshot={demoSnapshot} />
+      <DemoPerformancePanel performance={demoSnapshot.performance} />
       <p className="read-only-note">
         Cette démo publique ne révèle pas le cœur de stratégie (Sentinel, Selector, Risk, ML) :
         elle illustre uniquement la vue produit. L'accès complet est réservé aux comptes

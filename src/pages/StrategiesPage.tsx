@@ -1,7 +1,9 @@
+import { useState } from 'react'
+import { demoAssets, demoStrategies } from '../lib/demo'
 import {
+  assetStrategies,
   canLaunchParallelTrade,
   getAssets,
-  getStrategiesForAsset,
   selectAssetsByMomentum,
   strategyIds,
 } from '../lib/strategies'
@@ -38,6 +40,11 @@ export default function StrategiesPage({ role }: { role: UserRole }) {
 
   const isGodMode = role === 'god_mode'
   const selectedAssets = selectAssetsByMomentum(momentumRank, 4)
+  // Injection des données de test/démo (v1.0.0 — Phase 13) : bascule entre la
+  // configuration machine (contrat) et les fixtures synthétiques de démo.
+  const [view, setView] = useState<'machine' | 'demo'>('machine')
+  const strategiesSource = view === 'demo' ? demoStrategies : assetStrategies
+  const assetsSource = view === 'demo' ? demoAssets.map((asset) => asset.symbol) : getAssets()
 
   return (
     <section className="dashboard" aria-label="Stratégies par actif">
@@ -54,9 +61,32 @@ export default function StrategiesPage({ role }: { role: UserRole }) {
         {strategyIds.map((id) => ` ${strategyLabels[id]}`).join(',')}.
       </p>
 
+      <div className="mode-actions" aria-label="Source des données des stratégies">
+        <button
+          className={`mode-button${view === 'machine' ? ' active' : ''}`}
+          type="button"
+          onClick={() => setView('machine')}
+        >
+          Configuration machine
+        </button>
+        <button
+          className={`mode-button${view === 'demo' ? ' active' : ''}`}
+          type="button"
+          onClick={() => setView('demo')}
+        >
+          Aperçu démo (mocks)
+        </button>
+      </div>
+      {view === 'demo' && (
+        <p className="dashboard-note">
+          Aperçu des fixtures synthétiques de démonstration (DEMO-ALPHA/SYN) : valeurs marquées,
+          aucune donnée réelle, aucun ordre.
+        </p>
+      )}
+
       <div className="asset-grid" aria-label="Stratégies et KPI par actif">
-        {getAssets().map((asset) => {
-          const strategies = getStrategiesForAsset(asset)
+        {assetsSource.map((asset) => {
+          const strategies = strategiesSource.filter((entry) => entry.asset === asset)
           return (
             <article className="asset-card" key={asset}>
               <span className="label">{asset}</span>

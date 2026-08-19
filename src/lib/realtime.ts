@@ -167,10 +167,13 @@ const demoPerformance: RealtimePerformance = {
   synthetic: true,
 }
 
-export function createDemoRealtimeSnapshot(role: UserRole = 'viewer'): RealtimeSnapshot {
+export function createDemoRealtimeSnapshot(
+  role: UserRole = 'viewer',
+  mode: EngineMode = 'advice',
+): RealtimeSnapshot {
   return createRealtimeSnapshot({
     role,
-    mode: 'advice',
+    mode,
     activeTrades: demoActiveTrades,
     performance: demoPerformance,
     dataKind: 'demo',

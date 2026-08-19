@@ -1,5 +1,6 @@
+import { ActiveOrdersPanel } from '../components/ActiveOrdersPanel'
 import { MetricsPanel } from '../components/MetricsPanel'
-import { PublicConstantsPanel } from '../components/PublicConstantsPanel'
+import { LiveConstantsPanel } from '../components/LiveConstantsPanel'
 
 export default function TraderDashboard() {
   return (
@@ -15,7 +16,8 @@ export default function TraderDashboard() {
         Métriques très limitées, valeurs masquées. Aucun accès au go/no-go ni au cœur de stratégie.
       </p>
       <MetricsPanel />
-      <PublicConstantsPanel />
+      <LiveConstantsPanel />
+      <ActiveOrdersPanel />
       <p className="dashboard-note">
         Aucune capacité d'ordre, de broker ou d'exécution n'est disponible pour ce rôle.
       </p>

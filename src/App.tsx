@@ -25,6 +25,8 @@ import LegalPage from './pages/LegalPage'
 import TermsPage from './pages/TermsPage'
 import PrivacyPage from './pages/PrivacyPage'
 import ContactPage from './pages/ContactPage'
+import Top30PairsPage from './pages/Top30PairsPage'
+import StrategyCryptoPairsPage from './pages/StrategyCryptoPairsPage'
 import { CookieBanner } from './components/CookieBanner'
 
 function DashboardForRole({ role }: { role: UserRole }) {
@@ -143,6 +145,12 @@ function App() {
       break
     case '/contact':
       page = <ContactPage />
+      break
+    case '/top-30-pairs':
+      page = <Top30PairsPage />
+      break
+    case '/strategy-crypto-pairs':
+      page = <StrategyCryptoPairsPage />
       break
     case '/demo':
       page = <DemoDashboard />

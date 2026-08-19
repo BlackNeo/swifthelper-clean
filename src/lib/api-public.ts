@@ -93,6 +93,15 @@ export type LiveFetchResult = {
   rateLimited: boolean
 }
 
+// Filtre un résultat live aux constantes visibles pour un rôle (Phase 12) :
+// applique la même grille d'accès que `getPublicConstantsForRole` (viewer :
+// capitalisation seule ; trader : + prix/volume ; admin/super_admin : + RSI ;
+// god_mode : toutes les constantes). Fonction pure, testable sans réseau.
+export function filterLiveConstantsForRole(result: LiveFetchResult, role: UserRole): LiveConstant[] {
+  const visibleIds = new Set(getPublicConstantsForRole(role).map((constant) => constant.id))
+  return result.constants.filter((constant) => visibleIds.has(constant.id))
+}
+
 // --- Rate limiter (fenêtre glissante simple, horloge injectable) ------------
 
 export type RateLimiter = {
